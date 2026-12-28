@@ -1,0 +1,13 @@
+{
+  "name": "Bismillah General Store",
+  "short_name": "Bismillah Store",
+  "description": "Bismillah General Store Daily Sale and Cash Management App",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#146b38",
+  "lang": "ur",
+  "dir": "rtl"
+}
