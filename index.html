@@ -1,133 +1,320 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111111"><title>Bismillah General Store</title>
-<link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#146b38">
+<title>Bismillah General Store</title>
 <style>
-:root{--gold:#d6ad55;--bg:#101010;--panel:#1b1b1b;--muted:#aaa;--line:#343434}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f1e8;font:15px system-ui,Arial}
-header{padding:18px 16px;background:#080808;border-bottom:1px solid var(--gold);position:sticky;top:0;z-index:2}
-h1{font-size:21px;color:var(--gold);margin:0}header small{color:#bbb}
-main{max-width:900px;margin:auto;padding:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
-h2{font-size:18px;margin:0 0 12px;color:var(--gold)}input,select,button,textarea{font:inherit;width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #555;background:#101010;color:white}
-button{background:var(--gold);color:#17120a;border:0;font-weight:700;cursor:pointer}.secondary{background:#333;color:#fff}.danger{background:#842d2d;color:white}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.stat{background:#111;border:1px solid #444;border-radius:10px;padding:12px}.stat b{display:block;color:var(--gold);font-size:20px}
-nav{display:flex;gap:7px;overflow:auto;padding:5px 0}nav button{min-width:max-content;width:auto;padding:9px 13px}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 5px;border-bottom:1px solid #444;text-align:left}th{color:var(--gold)}
-.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}.pill{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:20px;padding:3px 9px;font-size:12px}
-@media(min-width:650px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:#183322;font-family:Arial,sans-serif}
+header{background:#146b38;color:white;padding:22px;text-align:center}
+header h2{margin:0 0 7px}
+main{max-width:650px;margin:auto;padding:14px}
+.card{background:white;border-radius:13px;padding:16px;margin-bottom:14px;box-shadow:0 2px 9px #0001}
+h3{margin:0 0 14px;color:#146b38}
+label{display:block;margin:12px 0 6px;font-weight:bold;font-size:14px}
+input,select{width:100%;padding:12px;border:1px solid #ccd8ce;border-radius:8px;font-size:16px}
+button{border:0;border-radius:9px;padding:12px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#146b38;color:white;width:100%;margin-top:14px}
+.secondary{background:#e6f2e9;color:#146b38}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs button{background:#dce9df;color:#146b38}
+.tabs button.active{background:#146b38;color:white}
+.section{display:none}
+.section.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#eaf4ec;padding:13px;border-radius:9px}
+.stat small{display:block;color:#52715b}
+.stat strong{display:block;font-size:20px;margin-top:6px}
+.denom{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.denom div{background:#f4f7f4;padding:8px;border-radius:8px}
+.total{font-size:22px;color:#146b38;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px 5px;border-bottom:1px solid #e4ebe5;text-align:center}
+th{background:#edf5ef}
+.small{font-size:12px;color:#718075}
 </style>
 </head>
 <body>
-<header><h1>بسم اللہ جنرل اسٹور</h1><small>BISMILLAH GENERAL STORE · Store Management</small></header>
+
+<header>
+<h2>Bismillah General Store</h2>
+<p>Daily Sales & Cash Management</p>
+</header>
+
 <main>
-<section id="login" class="card">
-<h2>Login</h2><p class="muted">اپنے Firebase میں بنائے گئے ای میل سے داخل ہوں۔</p>
-<input id="email" type="email" placeholder="Email address" autocomplete="username">
-<input id="password" type="password" placeholder="Password" autocomplete="current-password">
-<button id="loginBtn">Login</button><p id="loginMsg" class="muted"></p>
+
+<div class="card">
+<h3>Today's Summary</h3>
+<div class="grid">
+<div class="stat">
+<small>Total Sales</small>
+<strong id="todaySale">Rs 0</strong>
+</div>
+<div class="stat">
+<small>Cash Closing</small>
+<strong id="todayClosing">Rs 0</strong>
+</div>
+</div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="showTab('sale',this)">Daily Sale</button>
+<button onclick="showTab('cash',this)">Cash Counting</button>
+<button onclick="showTab('closing',this)">Cash Closing</button>
+<button onclick="showTab('history',this)">Records</button>
+</div>
+
+<section id="sale" class="section active">
+<div class="card">
+<h3>Daily Sale Entry</h3>
+
+<label>Brother Name</label>
+<select id="saleBrother">
+<option>Owner</option>
+<option>Brother 2</option>
+<option>Brother 3</option>
+</select>
+
+<label>Date</label>
+<input type="date" id="saleDate">
+
+<label>Sales Amount (Rs)</label>
+<input type="number" id="saleAmount" min="0" placeholder="Enter sales amount">
+
+<label>Details</label>
+<input id="saleNote" placeholder="Optional details">
+
+<button class="primary" onclick="saveSale()">Save Sale</button>
+</div>
 </section>
-<section id="app" class="hidden">
-<div class="card"><div class="grid"><div><b id="userEmail"></b><div class="muted">Signed in</div></div><div style="text-align:right"><span id="role" class="pill">User</span><button id="logout" class="secondary">Logout</button></div></div></div>
-<div class="stats">
-<div class="stat">Today's Sale<b id="todaySale">Rs 0</b></div><div class="stat">Today's Expense<b id="todayExpense">Rs 0</b></div>
-<div class="stat">Total Purchases<b id="totalPurchase">Rs 0</b></div><div class="stat">Entries<b id="entryCount">0</b></div>
+
+<section id="cash" class="section">
+<div class="card">
+<h3>Note Counting</h3>
+
+<label>Brother Name</label>
+<select id="cashBrother">
+<option>Owner</option>
+<option>Brother 2</option>
+<option>Brother 3</option>
+</select>
+
+<div class="denom" id="notes"></div>
+
+<h3 style="margin-top:20px">Coin Counting</h3>
+<div class="denom" id="coins"></div>
+
+<div class="stat" style="margin-top:15px">
+<small>Total Cash</small>
+<div class="total" id="cashTotal">Rs 0</div>
 </div>
-<nav>
-<button data-tab="dashboard">Dashboard</button><button data-tab="sale">Daily Sale</button><button data-tab="purchase">Purchase</button><button data-tab="expense">Expense</button><button data-tab="stock">Stock</button><button data-tab="records">Records</button><button data-tab="closing">Cash Closing</button>
-</nav>
-<div id="dashboard" class="card"><h2>Store Dashboard</h2><p class="muted">تمام لاگ اِن بھائی مکمل حساب اور ریکارڈ دیکھ سکتے ہیں۔ صرف Owner ریکارڈ تبدیل یا حذف کر سکتا ہے۔</p></div>
-<div id="entry" class="card hidden">
-<h2 id="entryTitle">New Entry</h2>
-<div class="formgrid"><input id="amount" type="number" min="0" step="0.01" placeholder="Amount (Rs)"><input id="item" placeholder="Item / Details"><input id="qty" type="number" min="0" step="0.01" placeholder="Quantity (optional)"><input id="entryDate" type="date"></div>
-<button id="saveEntry">Save Entry</button><p id="entryMsg" class="muted"></p>
+
+<button class="secondary" style="width:100%;margin-top:12px" onclick="calculateCash()">Calculate Total</button>
+<button class="primary" onclick="saveCash()">Save Cash Count</button>
 </div>
-<div id="closing" class="card hidden">
-<h2>Cash Closing / نقدی گنتی</h2>
-<p class="muted">ہر نوٹ اور سکے کی تعداد لکھیں۔ کل رقم خود بنے گی۔ روزانہ کا حساب محفوظ ہوگا اور پرانے دن بھی دیکھ سکیں گے۔</p>
-<div class="formgrid" id="denominations"></div>
-<div class="stat">Cash Total / کل نقدی<b id="cashTotal">Rs 0</b></div>
-<input id="closingDate" type="date">
-<input id="closingNote" placeholder="نوٹ / تفصیل (اختیاری)">
-<button id="saveClosing">Save Today's Closing</button>
-<p id="closingMsg" class="muted"></p>
-<h2 style="margin-top:18px">Saved Daily Closings</h2>
-<div style="overflow:auto"><table><thead><tr><th>Date</th><th>Cash Total</th><th>Saved By</th><th>Details</th></tr></thead><tbody id="closingRows"></tbody></table></div>
-</div>
-<div id="records" class="card hidden"><h2>All Records</h2><div style="overflow:auto"><table><thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th><th>Entered by</th><th>Action</th></tr></thead><tbody id="recordRows"></tbody></table></div></div>
-<div id="stock" class="card hidden"><h2>Stock Summary</h2><p class="muted">Stock quantities will appear here as purchase entries are categorized and recorded. This first version records purchase amounts and item details.</p></div>
 </section>
+
+<section id="closing" class="section">
+<div class="card">
+<h3>Daily Cash Closing</h3>
+
+<label>Brother Name</label>
+<select id="closingBrother">
+<option>Owner</option>
+<option>Brother 2</option>
+<option>Brother 3</option>
+</select>
+
+<label>Date</label>
+<input type="date" id="closingDate">
+
+<label>Opening Cash (Rs)</label>
+<input type="number" id="openingCash" value="0">
+
+<label>Today's Sales (Rs)</label>
+<input type="number" id="closingSale" value="0">
+
+<label>Expenses (Rs)</label>
+<input type="number" id="expenses" value="0">
+
+<label>Actual Cash (Rs)</label>
+<input type="number" id="actualCash" value="0">
+
+<div class="stat" style="margin-top:12px">
+<small>Expected Cash</small>
+<div class="total" id="expectedCash">Rs 0</div>
+<small id="difference">Difference: Rs 0</small>
+</div>
+
+<button class="secondary" style="width:100%;margin-top:12px" onclick="calculateClosing()">Calculate Closing</button>
+<button class="primary" onclick="saveClosing()">Save Closing</button>
+</div>
+</section>
+
+<section id="history" class="section">
+<div class="card">
+<h3>Daily Records</h3>
+
+<label>Select Date</label>
+<input type="date" id="historyDate" onchange="renderHistory()">
+
+<div id="historyList" style="overflow-x:auto;margin-top:12px"></div>
+
+<button class="secondary" style="width:100%;margin-top:15px" onclick="showAllHistory()">Show All Records</button>
+</div>
+</section>
+
+<div class="card">
+<h3>Important Information</h3>
+<p class="small">
+This is the initial local version. Data is saved in this browser only.
+Firebase integration is required for shared records between all three brothers.
+</p>
+</div>
+
 </main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-const firebaseConfig = {
- apiKey:"AIzaSyA-k_n92XtJTieeN6oOvfaUu1rpdYG92II",
- authDomain:"bismillah-jarnal-stor.firebaseapp.com",
- projectId:"bismillah-jarnal-stor",
- storageBucket:"bismillah-jarnal-stor.firebasestorage.app",
- messagingSenderId:"105076851199",
- appId:"1:105076851199:web:2f2473298b86e420ed67ca"
-};
-const OWNER_EMAIL="bismillahgeneralstore110@gmail.com";
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let currentUser=null,isOwner=false,activeType="sale",allRecords=[],unsubscribe=null,closingUnsub=null,allClosings=[];
-const $=id=>document.getElementById(id), money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
 
-$("entryDate").value=new Date().toISOString().slice(0,10);
-$("closingDate").value=new Date().toISOString().slice(0,10);
-const denominations=[1000,500,100,50,20,10,5,2,1];
-$("denominations").innerHTML=denominations.map(v=>`<label class="muted">Rs ${v} × quantity<input type="number" min="0" step="1" inputmode="numeric" data-denom="${v}" placeholder="0"></label>`).join("");
-function calcCash(){let total=0;document.querySelectorAll("[data-denom]").forEach(i=>total+=Number(i.dataset.denom)*Math.max(0,Number(i.value)||0));$("cashTotal").textContent=money(total);return total}
-document.querySelectorAll("[data-denom]").forEach(i=>i.addEventListener("input",calcCash));
+<script>
+const $ = id => document.getElementById(id);
+const today = new Date().toLocaleDateString('en-CA');
 
-$("loginBtn").onclick=async()=>{ $("loginMsg").textContent="Logging in...";try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("loginMsg").textContent=e.message}};
-$("logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,user=>{
- currentUser=user;
- $("login").classList.toggle("hidden",!!user);$("app").classList.toggle("hidden",!user);
- if(!user){if(unsubscribe)unsubscribe();if(closingUnsub)closingUnsub();return}
- isOwner=user.email?.toLowerCase()===OWNER_EMAIL.toLowerCase();
- $("userEmail").textContent=user.email;$("role").textContent=isOwner?"Owner / Admin":"Brother / Staff";
- const q=query(collection(db,"storeEntries"),orderBy("createdAt","desc"));
- unsubscribe=onSnapshot(q,snap=>{allRecords=snap.docs.map(d=>({id:d.id,...d.data()}));render() },err=>alert("Database access error: "+err.message));
- const cq=query(collection(db,"cashClosings"),orderBy("createdAt","desc"));
- closingUnsub=onSnapshot(cq,snap=>{allClosings=snap.docs.map(d=>({id:d.id,...d.data()}));renderClosings()},err=>console.warn("Closing history:",err.message));
+$('saleDate').value=today;
+$('closingDate').value=today;
+$('historyDate').value=today;
+
+let records=JSON.parse(localStorage.getItem('bgs_records')||'[]');
+
+function money(n){
+return 'Rs '+Number(n||0).toLocaleString('en-PK');
+}
+
+function showTab(id,btn){
+document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+$(id).classList.add('active');
+btn.classList.add('active');
+if(id==='history')renderHistory();
+}
+
+function buildDenominations(id,values){
+$(id).innerHTML=values.map(v=>
+`<div><label>Rs ${v}</label>
+<input type="number" min="0" value="0" data-value="${v}" class="count"></div>`
+).join('');
+$(id).querySelectorAll('input').forEach(i=>i.addEventListener('input',calculateCash));
+}
+
+buildDenominations('notes',[5000,1000,500,100,50,20,10]);
+buildDenominations('coins',[10,5,2,1]);
+
+function calculateCash(){
+let total=0;
+document.querySelectorAll('.count').forEach(i=>{
+total+=Number(i.dataset.value)*Number(i.value||0);
 });
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-function showTab(tab){["dashboard","entry","records","stock","closing"].forEach(x=>$(x).classList.add("hidden"));if(tab==="sale"||tab==="purchase"||tab==="expense"){activeType=tab;$("entryTitle").textContent=({sale:"Daily Sale",purchase:"Stock Purchase",expense:"Shop Expense"})[tab];$("entry").classList.remove("hidden")}else $(tab).classList.remove("hidden")}
-$("saveEntry").onclick=async()=>{
- const amount=Number($("amount").value),item=$("item").value.trim(),date=$("entryDate").value;
- if(!amount||amount<0||!date){$("entryMsg").textContent="Amount and date are required.";return}
- try{await addDoc(collection(db,"storeEntries"),{type:activeType,amount,item,quantity:Number($("qty").value)||0,date,enteredBy:currentUser.email,createdAt:serverTimestamp()});$("entryMsg").textContent="Entry saved."; $("amount").value="";$("item").value="";$("qty").value=""}catch(e){$("entryMsg").textContent=e.message}
-};
-async function removeRecord(id){if(!isOwner)return;if(confirm("Delete this record?"))await deleteDoc(doc(db,"storeEntries",id))}
+$('cashTotal').textContent=money(total);
+return total;
+}
 
-$("saveClosing").onclick=async()=>{
- const total=calcCash(),date=$("closingDate").value;
- if(!date){$("closingMsg").textContent="Please select date.";return}
- const counts={};document.querySelectorAll("[data-denom]").forEach(i=>counts[i.dataset.denom]=Math.max(0,Math.floor(Number(i.value)||0)));
- try{
-  await addDoc(collection(db,"cashClosings"),{date,total,counts,note:$("closingNote").value.trim(),savedBy:currentUser.email,createdAt:serverTimestamp()});
-  $("closingMsg").textContent="آج کا نقدی حساب محفوظ ہوگیا۔";
-  document.querySelectorAll("[data-denom]").forEach(i=>i.value="");$("closingNote").value="";calcCash();
- }catch(e){$("closingMsg").textContent="Save failed: "+e.message}
-};
-function renderClosings(){
- $("closingRows").innerHTML=allClosings.map(c=>{
-  const detail=Object.entries(c.counts||{}).filter(([d,n])=>n>0).map(([d,n])=>`Rs ${d} × ${n}`).join(", ");
-  return `<tr><td>${esc(c.date||"")}</td><td>${money(c.total)}</td><td>${esc(c.savedBy||"")}</td><td>${esc(detail)}${c.note?" · "+esc(c.note):""}</td></tr>`;
- }).join("");
+function saveRecord(item){
+records.push({...item,createdAt:new Date().toISOString()});
+localStorage.setItem('bgs_records',JSON.stringify(records));
+updateDashboard();
+alert('Record saved successfully!');
 }
-function render(){
- const today=new Date().toISOString().slice(0,10),sum=(type,filter)=>allRecords.filter(r=>r.type===type&&filter(r)).reduce((a,r)=>a+Number(r.amount||0),0);
- $("todaySale").textContent=money(sum("sale",r=>r.date===today));$("todayExpense").textContent=money(sum("expense",r=>r.date===today));$("totalPurchase").textContent=money(sum("purchase",()=>true));$("entryCount").textContent=allRecords.length;
- $("recordRows").innerHTML=allRecords.map(r=>`<tr><td>${esc(r.date||"")}</td><td>${esc(r.type||"")}</td><td>${esc(r.item||"")}</td><td>${money(r.amount)}</td><td>${esc(r.enteredBy||"")}</td><td>${isOwner?`<button class="danger" data-del="${r.id}" style="padding:6px">Delete</button>`:"Owner only"}</td></tr>`).join("");
- document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeRecord(b.dataset.del));
+
+function saveSale(){
+let amount=Number($('saleAmount').value);
+if(!amount||amount<0)return alert('Please enter sales amount');
+
+saveRecord({
+type:'sale',
+date:$('saleDate').value,
+brother:$('saleBrother').value,
+amount,
+note:$('saleNote').value
+});
+
+$('saleAmount').value='';
+$('saleNote').value='';
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function saveCash(){
+saveRecord({
+type:'cash',
+date:today,
+brother:$('cashBrother').value,
+amount:calculateCash()
+});
+}
+
+function calculateClosing(){
+let expected=
+Number($('openingCash').value)+
+Number($('closingSale').value)-
+Number($('expenses').value);
+
+let actual=Number($('actualCash').value);
+
+$('expectedCash').textContent=money(expected);
+$('difference').textContent='Difference: '+money(actual-expected);
+
+return {expected,actual};
+}
+
+function saveClosing(){
+let result=calculateClosing();
+
+saveRecord({
+type:'closing',
+date:$('closingDate').value,
+brother:$('closingBrother').value,
+amount:result.actual,
+expected:result.expected,
+difference:result.actual-result.expected
+});
+}
+
+function updateDashboard(){
+let sales=records.filter(r=>r.date===today&&r.type==='sale')
+.reduce((a,r)=>a+r.amount,0);
+
+let closing=records.filter(r=>r.date===today&&r.type==='closing')
+.reduce((a,r)=>a+r.amount,0);
+
+$('todaySale').textContent=money(sales);
+$('todayClosing').textContent=money(closing);
+}
+
+function renderHistory(date=$('historyDate').value){
+let list=records.filter(r=>r.date===date);
+
+$('historyList').innerHTML=list.length?
+`<table>
+<tr><th>Type</th><th>Brother</th><th>Amount</th></tr>
+${list.map(r=>`<tr>
+<td>${r.type==='sale'?'Sale':r.type==='cash'?'Cash Count':'Closing'}</td>
+<td>${r.brother}</td>
+<td>${money(r.amount)}</td>
+</tr>`).join('')}
+</table>`:'No records found for this date.';
+}
+
+function showAllHistory(){
+let dates=[...new Set(records.map(r=>r.date))].sort().reverse();
+
+$('historyList').innerHTML=dates.length?
+dates.map(d=>`<h4>${d}</h4>`+
+records.filter(r=>r.date===d).map(r=>
+`${r.brother} - ${r.type}: ${money(r.amount)}`
+).join('<br>')).join('<hr>')
+:'No records available.';
+}
+
+updateDashboard();
 </script>
-</body></html>
+</body>
+</html>
