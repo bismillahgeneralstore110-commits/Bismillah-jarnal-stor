@@ -698,3 +698,363 @@ languageObserver.observe(document.body,{
 
 changeLanguage(appLanguage);
 </script>
+<style>
+.cash-box {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 15px 0;
+  box-shadow: 0 2px 8px #ccc;
+  font-family: Arial;
+  color: black;
+}
+
+.cash-box h2 {
+  text-align: center;
+}
+
+.cash-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #ddd;
+  gap: 5px;
+}
+
+.cash-row input {
+  width: 75px;
+  padding: 8px;
+  font-size: 16px;
+}
+
+.cash-total {
+  background: #e6f4ea;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.cash-button {
+  background: green;
+  color: white;
+  border: none;
+  padding: 12px;
+  width: 100%;
+  border-radius: 8px;
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+.cash-lang {
+  padding: 8px;
+  margin: 5px;
+}
+</style>
+
+<div class="cash-box">
+
+  <button class="cash-lang"
+    onclick="cashLanguage('ur')">
+    اردو
+  </button>
+
+  <button class="cash-lang"
+    onclick="cashLanguage('en')">
+    English
+  </button>
+
+  <h2 id="cashTitle">
+    نوٹ اور سکے گنیں
+  </h2>
+
+  <h3 id="notesTitle">نوٹ</h3>
+
+  <div id="notesList"></div>
+
+  <h3 id="coinsTitle">سکے</h3>
+
+  <div id="coinsList"></div>
+
+  <div class="cash-total">
+    <span id="notesText">نوٹوں کی رقم</span>:
+    Rs. <span id="notesTotal">0</span>
+  </div>
+
+  <div class="cash-total">
+    <span id="coinsText">سکوں کی رقم</span>:
+    Rs. <span id="coinsTotal">0</span>
+  </div>
+
+  <div class="cash-total">
+    <span id="grandText">کل رقم</span>:
+    Rs. <span id="grandTotal">0</span>
+  </div>
+
+  <button class="cash-button"
+    id="saveCash"
+    onclick="saveCashData()">
+    محفوظ کریں
+  </button>
+
+  <button class="cash-button"
+    id="resetCash"
+    style="background:#c0392b"
+    onclick="resetCashData()">
+    دوبارہ شروع کریں
+  </button>
+
+  <p id="cashMessage"></p>
+
+</div>
+
+<script>
+const cashNotes = [
+  5000, 1000, 500, 100, 75, 50, 20, 10
+];
+
+const cashCoins = [
+  50, 20, 10, 5, 2, 1
+];
+
+let cashCurrentLanguage = "ur";
+
+function createCashRows() {
+
+  let notesHTML = "";
+  let coinsHTML = "";
+
+  cashNotes.forEach(function(value) {
+
+    notesHTML += `
+      <div class="cash-row">
+        <span>Rs. ${value}</span>
+
+        <input
+          type="number"
+          min="0"
+          value="0"
+          id="note${value}"
+          oninput="calculateCash()">
+
+        <span>
+          Rs. <b id="noteTotal${value}">0</b>
+        </span>
+      </div>
+    `;
+
+  });
+
+  cashCoins.forEach(function(value) {
+
+    coinsHTML += `
+      <div class="cash-row">
+        <span>Rs. ${value}</span>
+
+        <input
+          type="number"
+          min="0"
+          value="0"
+          id="coin${value}"
+          oninput="calculateCash()">
+
+        <span>
+          Rs. <b id="coinTotal${value}">0</b>
+        </span>
+      </div>
+    `;
+
+  });
+
+  document.getElementById("notesList").innerHTML = notesHTML;
+  document.getElementById("coinsList").innerHTML = coinsHTML;
+}
+
+function calculateCash() {
+
+  let notesSum = 0;
+  let coinsSum = 0;
+
+  cashNotes.forEach(function(value) {
+
+    let quantity = Math.max(
+      0,
+      Number(document.getElementById("note" + value).value) || 0
+    );
+
+    let total = quantity * value;
+
+    document.getElementById("noteTotal" + value).innerText =
+      total.toLocaleString("en-PK");
+
+    notesSum += total;
+  });
+
+  cashCoins.forEach(function(value) {
+
+    let quantity = Math.max(
+      0,
+      Number(document.getElementById("coin" + value).value) || 0
+    );
+
+    let total = quantity * value;
+
+    document.getElementById("coinTotal" + value).innerText =
+      total.toLocaleString("en-PK");
+
+    coinsSum += total;
+  });
+
+  document.getElementById("notesTotal").innerText =
+    notesSum.toLocaleString("en-PK");
+
+  document.getElementById("coinsTotal").innerText =
+    coinsSum.toLocaleString("en-PK");
+
+  document.getElementById("grandTotal").innerText =
+    (notesSum + coinsSum).toLocaleString("en-PK");
+}
+
+function saveCashData() {
+
+  let data = {};
+
+  cashNotes.forEach(function(value) {
+    data["note" + value] =
+      document.getElementById("note" + value).value;
+  });
+
+  cashCoins.forEach(function(value) {
+    data["coin" + value] =
+      document.getElementById("coin" + value).value;
+  });
+
+  localStorage.setItem(
+    "bismillahCashCounting",
+    JSON.stringify(data)
+  );
+
+  document.getElementById("cashMessage").innerText =
+    cashCurrentLanguage === "ur"
+      ? "حساب محفوظ ہو گیا"
+      : "Cash saved successfully";
+}
+
+function loadCashData() {
+
+  let saved = localStorage.getItem(
+    "bismillahCashCounting"
+  );
+
+  if (saved) {
+
+    let data = JSON.parse(saved);
+
+    Object.keys(data).forEach(function(key) {
+
+      let field = document.getElementById(key);
+
+      if (field) {
+        field.value = data[key];
+      }
+    });
+  }
+
+  calculateCash();
+}
+
+function resetCashData() {
+
+  let confirmText =
+    cashCurrentLanguage === "ur"
+      ? "کیا آپ تمام گنتی صفر کرنا چاہتے ہیں؟"
+      : "Do you want to reset all quantities?";
+
+  if (!confirm(confirmText)) return;
+
+  cashNotes.forEach(function(value) {
+    document.getElementById("note" + value).value = 0;
+  });
+
+  cashCoins.forEach(function(value) {
+    document.getElementById("coin" + value).value = 0;
+  });
+
+  localStorage.removeItem("bismillahCashCounting");
+
+  document.getElementById("cashMessage").innerText = "";
+
+  calculateCash();
+}
+
+function cashLanguage(language) {
+
+  cashCurrentLanguage = language;
+
+  if (language === "en") {
+
+    document.getElementById("cashTitle").innerText =
+      "Cash Counting";
+
+    document.getElementById("notesTitle").innerText =
+      "Notes";
+
+    document.getElementById("coinsTitle").innerText =
+      "Coins";
+
+    document.getElementById("notesText").innerText =
+      "Notes Total";
+
+    document.getElementById("coinsText").innerText =
+      "Coins Total";
+
+    document.getElementById("grandText").innerText =
+      "Grand Total";
+
+    document.getElementById("saveCash").innerText =
+      "Save Cash";
+
+    document.getElementById("resetCash").innerText =
+      "Reset";
+
+  } else {
+
+    document.getElementById("cashTitle").innerText =
+      "نوٹ اور سکے گنیں";
+
+    document.getElementById("notesTitle").innerText =
+      "نوٹ";
+
+    document.getElementById("coinsTitle").innerText =
+      "سکے";
+
+    document.getElementById("notesText").innerText =
+      "نوٹوں کی رقم";
+
+    document.getElementById("coinsText").innerText =
+      "سکوں کی رقم";
+
+    document.getElementById("grandText").innerText =
+      "کل رقم";
+
+    document.getElementById("saveCash").innerText =
+      "محفوظ کریں";
+
+    document.getElementById("resetCash").innerText =
+      "دوبارہ شروع کریں";
+  }
+
+  localStorage.setItem("cashLanguage", language);
+}
+
+createCashRows();
+
+cashLanguage(
+  localStorage.getItem("cashLanguage") || "ur"
+);
+
+loadCashData();
+
+</script>
