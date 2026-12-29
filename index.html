@@ -5,197 +5,103 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bismillah General Store</title>
 
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14532d">
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <style>
-*{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#f1f5f9;
-color:#172033;
-}
-header{
-background:#14532d;
-color:white;
-padding:18px;
-text-align:center;
-}
-header h2{margin:0 0 8px}
-button,input,select{
-font:inherit;
-border-radius:8px;
-padding:12px;
-}
-button{
-border:0;
-background:#166534;
-color:white;
-cursor:pointer;
-}
-button:disabled{opacity:.5}
-input,select{
-width:100%;
-border:1px solid #cbd5e1;
-background:white;
-}
-label{
-display:block;
-margin:12px 0 5px;
-}
-.card{
-background:white;
-padding:16px;
-border-radius:12px;
-margin:12px;
-box-shadow:0 2px 8px #0000000d;
-}
-nav{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:8px;
-padding:12px;
-}
-nav button{
-background:#334155;
-}
-nav button.active{
-background:#15803d;
-}
-.hidden{display:none!important}
-.total{
-font-size:26px;
-font-weight:bold;
-color:#166534;
-}
-.item{
-border-bottom:1px solid #ddd;
-padding:12px 0;
-overflow-wrap:anywhere;
-}
-.small{
-font-size:13px;
-color:#64748b;
-}
-.status{
-padding:10px;
-text-align:center;
-background:#e2e8f0;
-}
-.summary{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:8px;
-}
-.summary .card{margin:0}
-.red{color:#b91c1c}
-.green{color:#15803d}
-@media(min-width:750px){
-main{max-width:750px;margin:auto}
-nav{grid-template-columns:repeat(4,1fr)}
-}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#14532d;color:white;padding:18px;text-align:center}header h2{margin:0 0 8px}
+button,input,select{font:inherit;border-radius:8px;padding:12px}button{border:0;background:#166534;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+input,select{width:100%;border:1px solid #cbd5e1;background:white;color:#172033}
+label{display:block;margin:12px 0 5px}h3{margin-top:0}.card{background:white;padding:16px;border-radius:12px;margin:12px;box-shadow:0 2px 8px #0000000d}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}nav button{background:#334155}nav button.active{background:#15803d}
+.hidden,[hidden]{display:none!important}.total{font-size:25px;font-weight:bold;color:#166534}.item{border-bottom:1px solid #ddd;padding:12px 0;overflow-wrap:anywhere}
+.item:last-child{border-bottom:0}.small{font-size:13px;color:#64748b}.status{padding:10px;text-align:center;background:#e2e8f0}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.summary .card{margin:0;min-width:0}.red{color:#b91c1c}.green{color:#15803d}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.danger{background:#b91c1c}.secondary{background:#475569}.full{width:100%;margin-top:15px}
+.lang{display:flex;justify-content:center;gap:8px;margin-top:12px;direction:ltr}.lang button{background:#475569}.lang button.active{background:#15803d}
+.role{display:inline-block;background:#d1fae5;color:#14532d;padding:5px 10px;border-radius:6px;margin-top:8px;font-weight:bold}
+.cash-row{display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e2e8f0}.cash-row input{padding:9px}.cash-row span:last-child{text-align:end}
+.cash-total{background:#e6f4ea;padding:12px;margin-top:10px;border-radius:8px;font-weight:bold}.message{overflow-wrap:anywhere}
+.editing{background:#fef3c7;color:#78350f;padding:10px;border-radius:8px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:750px){main{max-width:750px;margin:auto}nav{grid-template-columns:repeat(4,1fr)}#loginBox{max-width:500px;margin:20px auto}}
 </style>
 </head>
-
 <body>
-
 <header>
-<h2>Bismillah General Store</h2>
-<div id="userEmail">دکان کا حساب کتاب</div>
+<h2>Bismillah General Store</h2><div id="userEmail"></div><div id="roleBadge" class="role hidden"></div>
+<div class="lang"><button id="englishButton" onclick="changeLanguage('en')">English</button><button id="urduButton" onclick="changeLanguage('ur')">اردو</button></div>
 </header>
-
 <div id="loginBox" class="card">
-<h3>دکان لاگ اِن</h3>
-
-<label>ای میل</label>
-<input id="email" type="email">
-
-<label>پاس ورڈ</label>
-<input id="password" type="password">
-
-<br><br>
-<button id="loginBtn" onclick="login()">لاگ اِن کریں</button>
-
-<p id="loginMessage"></p>
+<h3 data-t="loginTitle"></h3><label for="email" data-t="email"></label><input id="email" type="email" autocomplete="username">
+<label for="password" data-t="password"></label><input id="password" type="password" autocomplete="current-password">
+<button id="loginBtn" class="full" onclick="login()" data-t="login"></button><p id="loginMessage" class="message" role="status"></p>
 </div>
-
 <div id="app" class="hidden">
-
-<div id="status" class="status">
-ڈیٹا لوڈ ہو رہا ہے...
-</div>
-
-<div style="text-align:left;padding:10px">
-<button onclick="logout()">Logout</button>
-</div>
-
-<nav>
-<button onclick="showTab('sale',this)">روزانہ سیل</button>
-<button onclick="showTab('cash',this)">کیش وصولی</button>
-<button onclick="showTab('credit',this)">ادھار</button>
-<button onclick="showTab('expense',this)">خرچ</button>
-<button onclick="showTab('purchase',this)">خریداری</button>
-<button onclick="showTab('closing',this)">کلوزنگ</button>
-<button onclick="showTab('records',this)">تمام انٹری</button>
-<button onclick="showTab('report',this)">رپورٹ</button>
+<div id="status" class="status" role="status"></div>
+<div style="text-align:end;padding:10px"><button onclick="logout()" data-t="logout"></button></div>
+<nav id="navigation">
+<button data-tab="sale" onclick="showTab('sale')" data-t="sale"></button>
+<button data-tab="cash" onclick="showTab('cash')" data-t="cash"></button>
+<button data-tab="credit" onclick="showTab('credit')" data-t="credit"></button>
+<button data-tab="expense" onclick="showTab('expense')" data-t="expense"></button>
+<button data-tab="stock_item" onclick="showTab('stock_item')" data-t="stock_item"></button>
+<button data-tab="credit_payment" onclick="showTab('credit_payment')" data-t="credit_payment"></button>
+<button data-tab="purchase" onclick="showTab('purchase')" data-t="purchase"></button>
+<button data-tab="closing" onclick="showTab('closing')" data-t="closing"></button>
+<button data-tab="cash_count" onclick="showTab('cash_count')" data-t="cash_count"></button>
+<button data-tab="visit" onclick="showTab('visit')" data-t="visit"></button>
+<button data-tab="records" onclick="showTab('records')" data-t="records"></button>
+<button data-tab="report" onclick="showTab('report')" data-t="report"></button>
 </nav>
-
 <main>
-
-<div id="entryPage" class="card">
-<h3 id="entryTitle">روزانہ سیل</h3>
-
-<label>تاریخ</label>
-<input type="date" id="entryDate">
-
-<label id="nameLabel">تفصیل</label>
-<input id="entryName" placeholder="نام یا تفصیل">
-
-<label>رقم (روپے)</label>
-<input id="amount" type="number" min="0.01" step="0.01">
-
-<button id="saveBtn" onclick="saveEntry()" style="width:100%;margin-top:15px">
-انٹری محفوظ کریں
-</button>
-
-<p id="entryMessage"></p>
+<section id="entryPage" class="card">
+<h3 id="entryTitle"></h3>
+<div id="editingBanner" class="editing hidden" data-t="editing"></div>
+<label for="entryDate" data-t="date"></label><input type="date" id="entryDate" onchange="renderAll()">
+<div id="ordinaryFields"><label for="entryName" id="nameLabel"></label><input id="entryName" maxlength="500">
+<label for="amount" data-t="amount"></label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal"></div>
+<div id="detailsFields">
+<div id="productFields" class="hidden"><label for="productSelect" data-t="product"></label><select id="productSelect" onchange="chooseProduct()"></select>
+<div id="quantityFields" class="hidden"><div class="filters"><div><label for="quantity" data-t="quantity"></label><input id="quantity" type="number" min="0.001" step="0.001" inputmode="decimal" oninput="syncAmount()"></div><div><label for="unitPrice" data-t="unitPrice"></label><input id="unitPrice" type="number" min="0.01" step="0.01" inputmode="decimal" oninput="syncAmount()"></div></div><p id="stockHint" class="small"></p></div></div>
+<div id="customerFields" class="hidden"><label for="customerSelect" data-t="existingCustomer"></label><select id="customerSelect" onchange="chooseCustomer()"></select><label for="customerPhone" data-t="phone"></label><input id="customerPhone" type="tel" maxlength="30"></div>
+<div id="inventoryFields" class="hidden"><div class="filters"><div><label for="initialQty" data-t="initialQty"></label><input id="initialQty" type="number" min="0" step="0.001" value="0"></div><div><label for="salePrice" data-t="salePrice"></label><input id="salePrice" type="number" min="0" step="0.01" value="0"></div></div><label for="lowLimit" data-t="lowLimit"></label><input id="lowLimit" type="number" min="0" step="0.001" value="5"><p class="small" data-t="stockHelp"></p></div>
+<div id="closingFields" class="hidden"><label for="openingCash" data-t="openingCash"></label><input id="openingCash" type="number" min="0" step="0.01" value="0" oninput="renderClosing()"><div id="closingSummary" class="cash-total"></div><button class="secondary full" onclick="useCount()" data-t="useCount"></button></div>
+<div id="saleModeFields" class="hidden"><label for="saleMode" data-t="saleMode"></label><select id="saleMode"><option value="cash" data-t="cashSale"></option><option value="separate" data-t="separateCash"></option></select></div>
 </div>
-
-<div id="recordsPage" class="card hidden">
-<h3>تمام انٹری</h3>
-
-<label>تاریخ منتخب کریں</label>
-<input type="date" id="filterDate">
-
-<button onclick="renderRecords()" style="margin-top:10px">
-ریکارڈ دیکھیں
-</button>
-
-<div id="recordList"></div>
+<div id="cashFields" class="hidden">
+<h3 data-t="notes" style="margin-top:16px"></h3><div id="notesList"></div>
+<h3 data-t="coins" style="margin-top:16px"></h3><div id="coinsList"></div>
+<div class="cash-total"><span data-t="notesTotal"></span>: Rs. <span id="notesTotal">0</span></div>
+<div class="cash-total"><span data-t="coinsTotal"></span>: Rs. <span id="coinsTotal">0</span></div>
+<div class="cash-total"><span data-t="grandTotal"></span>: Rs. <span id="grandTotal">0</span></div>
+<button id="resetCash" onclick="resetCashData()" class="secondary full" data-t="reset"></button>
+<p id="localDraftNotice" class="small hidden" data-t="legacyDraft"></p>
 </div>
-
-<div id="reportPage" class="card hidden">
-<h3>روزانہ رپورٹ</h3>
-
-<label>تاریخ منتخب کریں</label>
-<input type="date" id="reportDate">
-
-<button onclick="renderReport()" style="margin:10px 0">
-رپورٹ دیکھیں
-</button>
-
-<div id="reportResult"></div>
-</div>
-
+<button id="saveBtn" class="full" onclick="saveEntry()"></button>
+<button id="cancelBtn" class="secondary full hidden" onclick="cancelEdit()" data-t="cancel"></button>
+<p id="entryMessage" class="message" role="status"></p>
+<div id="stockPanel" class="hidden"><h3 data-t="stock_item" style="margin-top:20px"></h3><input id="stockSearch" oninput="renderStock()" maxlength="100"><div id="stockValue" class="cash-total"></div><div id="stockList"></div></div>
+<div id="creditPanel" class="hidden"><h3 data-t="creditBalance" style="margin-top:20px"></h3><input id="creditSearch" oninput="renderCredit()" maxlength="100"><div id="creditList"></div></div>
+<div id="sectionRecords" style="margin-top:20px"><h3 data-t="dayEntries"></h3><div id="sectionList"></div></div>
+</section>
+<section id="recordsPage" class="card hidden">
+<h3 data-t="records"></h3>
+<div class="filters"><div><label for="filterDate" data-t="selectDate"></label><input type="date" id="filterDate" onchange="renderRecords()"></div><div><label for="filterType" data-t="category"></label><select id="filterType" onchange="renderRecords()"></select></div></div>
+<div class="actions"><button onclick="renderRecords()" data-t="viewRecords"></button><button class="secondary" onclick="clearDate()" data-t="allDates"></button></div>
+<p class="small" id="recordCount"></p><div id="recordNotice" class="message" role="status"></div><div id="recordList"></div>
+</section>
+<section id="reportPage" class="card hidden">
+<h3 data-t="dailyReport"></h3><label for="reportDate" data-t="selectDate"></label><input type="date" id="reportDate" onchange="renderReport()">
+<button onclick="renderReport()" style="margin:10px 0" data-t="viewReport"></button><div id="reportResult"></div>
+<h3 style="margin-top:20px" data-t="dayEntries"></h3><div id="reportList"></div>
+</section>
 </main>
 </div>
-
 <script>
+"use strict";
+// Existing Firebase project and record path are unchanged.
 const firebaseConfig = {
   apiKey: "AIzaSyA-k_n92XtJTieeN6oOvfaUu1rpdYG92II",
   authDomain: "bismillah-jarnal-stor.firebaseapp.com",
@@ -204,857 +110,366 @@ const firebaseConfig = {
   messagingSenderId: "105076851199",
   appId: "1:105076851199:web:2f2473298b86e420ed67ca"
 };
-
+const OWNER_EMAIL = "syedbuturabrazanaqvi@gmail.com";
+const STORE_EMAILS = [OWNER_EMAIL,"najafr254@gmail.com","sibtainr254@gmail.com","bismillahgeneralstore110@gmail.com"];
 firebase.initializeApp(firebaseConfig);
-
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-const recordsRef = db
-.collection("stores")
-.doc("bismillah-general-store")
-.collection("records");
-
-let currentType = "sale";
-let allRecords = [];
-let unsubscribe = null;
-let dataLoaded = false;
-
-const types = {
- sale:"روزانہ سیل",
- cash:"کیش وصولی",
- credit:"ادھار",
- expense:"خرچ",
- purchase:"خریداری",
- closing:"کلوزنگ"
+const auth=firebase.auth(),db=firebase.firestore();
+const recordsRef=db.collection("stores").doc("bismillah-general-store").collection("records");
+const $=id=>document.getElementById(id);
+const types=["sale","cash","credit","credit_payment","expense","purchase","closing","cash_count","stock_item"];
+const cashNotes=[5000,1000,500,100,75,50,20,10],cashCoins=[50,20,10,5,2,1];
+const labels={
+ store:["Store Accounting","دکان کا حساب کتاب"], loginTitle:["Store Login","دکان لاگ اِن"],email:["Email","ای میل"],password:["Password","پاس ورڈ"],login:["Login","لاگ اِن کریں"],logout:["Logout","لاگ آؤٹ"],
+ admin:["Owner / Admin","مالک / ایڈمن"],staff:["Staff — Add only","اسٹاف — صرف نئی انٹری"],sale:["Daily Sales","روزانہ سیل"],cash:["Cash Received","کیش وصولی"],credit:["Credit","ادھار"],expense:["Expenses","اخراجات"],purchase:["Purchases","خریداری"],closing:["Closing","کلوزنگ"],cash_count:["Cash Counting","نوٹ اور سکے گنیں"],records:["All Entries","تمام انٹریاں"],report:["Report","رپورٹ"],
+ date:["Date","تاریخ"],amount:["Amount (PKR)","رقم (روپے)"],name:["Name or Description","نام یا تفصیل"],customer:["Customer Name","گاہک کا نام"],supplier:["Supplier Name","سپلائر کا نام"],closingDetail:["Closing Details","کلوزنگ کی تفصیل"],
+ save:["Save Entry","انٹری محفوظ کریں"],saveChanges:["Save Changes","تبدیلی محفوظ کریں"],edit:["Edit","ایڈٹ"],remove:["Delete","ڈیلیٹ"],cancel:["Cancel Edit","تبدیلی منسوخ کریں"],editing:["Editing an existing record","پرانی انٹری میں تبدیلی"],selectDate:["Select Date","تاریخ منتخب کریں"],category:["Category","قسم"],allTypes:["All types","تمام اقسام"],allDates:["All dates","تمام تاریخیں"],viewRecords:["View Records","ریکارڈ دیکھیں"],dailyReport:["Daily Report","روزانہ رپورٹ"],viewReport:["View Report","رپورٹ دیکھیں"],dayEntries:["Entries for selected date","منتخب تاریخ کی انٹریاں"],notes:["Notes","نوٹ"],coins:["Coins","سکے"],notesTotal:["Notes Total","نوٹوں کی رقم"],coinsTotal:["Coins Total","سکوں کی رقم"],grandTotal:["Grand Total","کل رقم"],reset:["Reset quantities","گنتی صفر کریں"],legacyDraft:["Unsynced cash counting from this device. Review and save once to sync it.","اس موبائل کی پرانی گنتی موجود ہے۔ چیک کرکے ایک بار محفوظ کریں تاکہ آن لائن ریکارڈ بن جائے۔"],
+ loading:["Loading data…","ڈیٹا لوڈ ہو رہا ہے…"],connected:["Online data connected","آن لائن ڈیٹا منسلک ہے"],entries:["entries","انٹریاں"],noData:["Data is not available yet.","ڈیٹا ابھی دستیاب نہیں۔"],empty:["No matching entries.","کوئی انٹری نہیں ملی۔"],loginMissing:["Enter email and password.","ای میل اور پاس ورڈ درج کریں۔"],logging:["Logging in…","لاگ اِن ہو رہا ہے…"],loginFail:["Login failed. Check your email and password.","لاگ اِن نہیں ہوا۔ ای میل اور پاس ورڈ چیک کریں۔"],notAllowed:["This account is not authorized for this store.","اس اکاؤنٹ کو دکان تک اجازت نہیں ہے۔"],signIn:["Please log in first.","پہلے لاگ اِن کریں۔"],adminOnly:["Only the owner can edit or delete existing entries.","صرف مالک پرانی انٹری ایڈٹ یا ڈیلیٹ کر سکتا ہے۔"],invalid:["Enter a valid date and positive amount.","درست تاریخ اور رقم درج کریں۔"],invalidCount:["Enter a valid date and whole non-negative quantities.","درست تاریخ اور نوٹ سکوں کی مکمل گنتی درج کریں۔"],customerRequired:["Enter customer name.","گاہک کا نام درج کریں۔"],saving:["Saving…","محفوظ ہو رہا ہے…"],saved:["Entry saved successfully.","انٹری محفوظ ہو گئی۔"],updated:["Entry updated successfully.","انٹری درست ہو گئی۔"],deleted:["Entry deleted successfully.","انٹری ڈیلیٹ ہو گئی۔"],saveError:["Could not save entry","انٹری محفوظ نہیں ہوئی"],deleteError:["Could not delete entry","انٹری ڈیلیٹ نہیں ہوئی"],loadError:["Could not load records","ڈیٹا لوڈ نہیں ہوا"],confirmDelete:["Permanently delete this entry?","کیا یہ انٹری ہمیشہ کے لیے ڈیلیٹ کر دیں؟"],missing:["This entry is no longer available.","یہ انٹری اب موجود نہیں ہے۔"],balance:["Cash received minus expenses and purchases","کیش وصولی مائنس اخراجات اور خریداری"],reportHint:["Enter sales and cash received separately. Closing and cash counting are records only; this is not a full profit report.","سیل اور کیش وصولی الگ درج کریں۔ کلوزنگ اور نوٹ سکوں کی گنتی صرف حساب کا ریکارڈ ہیں۔ یہ منافع کی مکمل رپورٹ نہیں ہے۔"],lastEdit:["Last edited by","آخری تبدیلی"],addedBy:["Added by","انٹری کرنے والا"],recordChanged:["Entry changed; reopen it before editing.","انٹری بدل چکی ہے؛ اسے دوبارہ کھولیں۔"],savedCounts:["Saved quantities","محفوظ گنتی"],confirmReset:["Reset the current draft quantities? Saved records will not be deleted.","موجودہ گنتی صفر کریں؟ محفوظ ریکارڈ ڈیلیٹ نہیں ہوگا۔"]
 };
-
-function today(){
- const d = new Date();
- return d.getFullYear()+"-"+
- String(d.getMonth()+1).padStart(2,"0")+"-"+
- String(d.getDate()).padStart(2,"0");
+Object.assign(labels,{
+stock_item:["Inventory / Stock","اسٹاک / انوینٹری"],credit_payment:["Udhar Payment","ادھار کی وصولی"],product:["Stock item (optional)","اسٹاک کا سامان (اختیاری)"],noProduct:["No stock link / total only","اسٹاک کے بغیر / صرف کل رقم"],quantity:["Quantity","مقدار"],unitPrice:["Unit price (PKR)","فی یونٹ قیمت"],phone:["Customer phone (optional)","گاہک کا فون (اختیاری)"],existingCustomer:["Choose existing customer","پرانا گاہک منتخب کریں"],newCustomer:["Enter customer manually","گاہک کا نام لکھیں"],initialQty:["Opening stock quantity","ابتدائی اسٹاک"],salePrice:["Selling price per unit","فی یونٹ فروخت قیمت"],lowLimit:["Low-stock alert level","کم اسٹاک کی حد"],stockHelp:["Enter item name and purchase cost per unit. Use the same unit (piece, kg, packet) each time.","سامان کا نام اور فی یونٹ خرید قیمت لکھیں۔ ہر بار ایک ہی یونٹ استعمال کریں۔"],openingCash:["Opening cash (PKR)","ابتدائی کیش (روپے)"],useCount:["Use latest notes & coins count","نوٹ اور سکوں کی آخری گنتی استعمال کریں"],saleMode:["Cash handling","کیش کا حساب"],cashSale:["Cash sale — add to cash automatically","نقد سیل — کیش میں خود شامل کریں"],separateCash:["Sales total only — cash entered separately","صرف سیل — کیش الگ درج کریں"],stockCost:["Purchase cost per unit (PKR)","فی یونٹ خرید قیمت"],actualCash:["Actual closing cash (PKR)","اصل کلوزنگ کیش (روپے)"],itemName:["Item name / unit","سامان کا نام / یونٹ"],stockValue:["Stock value at cost","خرید قیمت پر اسٹاک کی مالیت"],lowStock:["Low stock","کم اسٹاک"],available:["Available stock","موجودہ اسٹاک"],creditBalance:["Customer balances and history","گاہک کے بقایا جات اور تاریخ"],remaining:["Remaining udhar","بقایا ادھار"],search:["Search by name","نام سے تلاش"],expectedCash:["Expected closing cash","متوقع کلوزنگ کیش"],difference:["Cash difference","کیش میں فرق"],countMissing:["No cash count saved for this date.","اس تاریخ کی گنتی محفوظ نہیں ہے۔"],invalidDetails:["Check quantity, price, closing cash or phone.","مقدار، قیمت، کلوزنگ یا فون چیک کریں۔"],stockInsufficient:["Not enough stock for this entry.","اس انٹری کے لیے اسٹاک کم ہے۔"],stockOwner:["Only the owner can add or edit stock items.","صرف مالک سامان شامل یا تبدیل کر سکتا ہے۔"],stockInUse:["This item has linked records. Delete or unlink those records first.","اس سامان کی انٹریاں موجود ہیں، پہلے ان کا لنک ہٹائیں۔"],overPayment:["Payment exceeds the outstanding balance.","وصولی بقایا ادھار سے زیادہ ہے۔"],reportHint:["Cash sales with automatic cash, manual cash receipts and udhar payments are counted once. Purchases and expenses are treated as cash paid. Legacy sales need separate cash receipts. Stock-linked entries update quantities.","نقد سیل، الگ کیش وصولی اور ادھار وصولی ایک بار شمار ہوتی ہے۔ خریداری اور اخراجات نقد ادا تصور کیے جاتے ہیں۔ پرانی سیل کا کیش الگ درج کریں۔"],balance:["Cash movement (excluding opening cash)","کیش میں تبدیلی (ابتدائی کیش کے بغیر)"],totalSales:["Sales including credit","نقد اور ادھار سمیت سیل"],visit:["Visits","وزٹ"],visitor:["Visitor / visit details","وزٹ کی تفصیل"]
+});
+types.push("visit");
+let language=localStorage.getItem("storeLanguage")==="ur"?"ur":"en";
+let currentTab="sale",allRecords=[],unsubscribe=null,dataLoaded=false,editing=null,busy=false,activeUser=null,legacyDraftLoaded=false;
+const t=key=>labels[key]?.[language==="ur"?1:0]||key;
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function accountEmail(user){return user?.email||""}
+function isMember(user=auth.currentUser){return !!user&&STORE_EMAILS.includes(accountEmail(user))}
+function isOwner(user=auth.currentUser){return !!user&&accountEmail(user)===OWNER_EMAIL}
+function money(n){return Number(n||0).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function text(el,value){el.textContent=String(value??"")}
+function node(tag,value,cls){const e=document.createElement(tag);if(value!=null)text(e,value);if(cls)e.className=cls;return e}
+function setMsg(id,key,detail=""){const e=$(id);e.dataset.msg=key||"";e.dataset.detail=detail;text(e,key?t(key)+(detail?": "+detail:""):"")}
+function refreshMessages(){["loginMessage","entryMessage","recordNotice"].forEach(id=>{const e=$(id);if(e.dataset.msg)setMsg(id,e.dataset.msg,e.dataset.detail)})}
+function setStatus(){text($("status"),dataLoaded?t("connected")+" — "+allRecords.length+" "+t("entries"):t("loading"))}
+function changeLanguage(lang){
+ language=lang==="ur"?"ur":"en";localStorage.setItem("storeLanguage",language);
+ document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
+ document.querySelectorAll("[data-t]").forEach(e=>text(e,t(e.dataset.t)));
+ $("englishButton").classList.toggle("active",language==="en");$("urduButton").classList.toggle("active",language==="ur");
+ updateHeader();updateForm();updateFilters();refreshMessages();setStatus();renderAll();
 }
-
-entryDate.value = today();
-filterDate.value = today();
-reportDate.value = today();
-
-function money(n){
- return Number(n||0).toLocaleString("en-PK",{
- minimumFractionDigits:2,
- maximumFractionDigits:2
+function updateHeader(){
+ text($("userEmail"),activeUser?accountEmail(activeUser):t("store"));
+ $("roleBadge").classList.toggle("hidden",!activeUser);
+ if(activeUser)text($("roleBadge"),t(isOwner(activeUser)?"admin":"staff"));
+}
+function updateFilters(){
+ const selected=$("filterType").value;
+ $("filterType").replaceChildren();
+ ["allTypes",...types].forEach(key=>{const o=node("option",t(key));o.value=key==="allTypes"?"":key;$("filterType").append(o)});
+ $("filterType").value=selected;
+}
+function productStock(id,exclude=null){
+ const item=allRecords.find(r=>r.id===id&&r.type==="stock_item");
+ if(!item)return null;
+ return Number(item.details?.quantity||0)+allRecords.filter(r=>r.id!==exclude&&r.details?.productId===id).reduce((sum,r)=>sum+(r.type==="purchase"?1:["sale","credit"].includes(r.type)?-1:0)*Number(r.details?.quantity||0),0);
+}
+function customerKey(name,phone){return String(phone||"").replace(/[^0-9]/g,"")||String(name||"").trim().toLowerCase()}
+function accounts(exclude=null){
+ const map=new Map();
+ allRecords.filter(r=>r.id!==exclude&&["credit","credit_payment"].includes(r.type)).forEach(r=>{
+  const key=customerKey(r.name,r.details?.phone);if(!key)return;
+  const a=map.get(key)||{key,name:r.name,phone:r.details?.phone||"",balance:0,records:[]};
+  a.balance+= (r.type==="credit"?1:-1)*Number(r.amount||0);a.records.push(r);map.set(key,a);
+ });return [...map.values()];
+}
+function optionList(id,options,emptyLabel){
+ const selected=$(id).value;$(id).replaceChildren();
+ const first=node("option",emptyLabel);first.value="";$(id).append(first);
+ options.forEach(([value,label])=>{const o=node("option",label);o.value=value;$(id).append(o)});
+ if(options.some(o=>o[0]===selected))$(id).value=selected;
+}
+function updateChoices(){
+ optionList("productSelect",allRecords.filter(r=>r.type==="stock_item").sort((a,b)=>a.name.localeCompare(b.name)).map(r=>[r.id,r.name+" ("+Math.round(productStock(r.id)*1000)/1000+")"]),t("noProduct"));
+ optionList("customerSelect",accounts().map(a=>[a.key,a.name+(a.phone?" · "+a.phone:"")+" — Rs. "+money(a.balance)]),t("newCustomer"));
+ text($("stockHint"),$("productSelect").value?t("available")+": "+(productStock($("productSelect").value,editing?.id)??0):"");
+}
+function chooseProduct(){
+ const item=allRecords.find(r=>r.id===$("productSelect").value&&r.type==="stock_item");
+ if(item){$("quantity").value=1;$("unitPrice").value=currentTab==="purchase"?item.amount:item.details?.salePrice||item.amount;syncAmount()}
+ updateForm();
+}
+function chooseCustomer(){const a=accounts().find(a=>a.key===$("customerSelect").value);if(a){$("entryName").value=a.name;$("customerPhone").value=a.phone}}
+function syncAmount(){if($("productSelect").value)$("amount").value=(Number($("quantity").value)*Number($("unitPrice").value)).toFixed(2)}
+function dayCash(date,exclude=null){
+ const rows=allRecords.filter(r=>r.date===date&&r.id!==exclude);
+ const sum=type=>rows.filter(r=>r.type===type).reduce((s,r)=>s+Number(r.amount||0),0);
+ return rows.filter(r=>r.type==="sale"&&r.details?.mode==="cash").reduce((s,r)=>s+Number(r.amount||0),0)+sum("cash")+sum("credit_payment")-sum("purchase")-sum("expense");
+}
+function renderClosing(){
+ const expected=Number($("openingCash").value||0)+dayCash($("entryDate").value,editing?.id);
+ text($("closingSummary"),t("expectedCash")+": Rs. "+money(expected)+" · "+t("difference")+": Rs. "+money(Number($("amount").value||0)-expected));
+}
+function useCount(){
+ const r=allRecords.find(r=>r.type==="cash_count"&&r.date===$("entryDate").value);
+ if(!r){setMsg("entryMessage","countMissing");return}
+ $("amount").value=r.amount;renderClosing();
+}
+function renderStock(){
+ const items=allRecords.filter(r=>r.type==="stock_item");
+ const search=$("stockSearch").value.trim().toLowerCase();
+ const value=items.reduce((s,r)=>s+productStock(r.id)*Number(r.amount||0),0);
+ text($("stockValue"),t("stockValue")+": Rs. "+money(value));
+ $("stockList").replaceChildren();
+ items.filter(r=>(r.name||"").toLowerCase().includes(search)).sort((a,b)=>a.name.localeCompare(b.name)).forEach(r=>{
+  const card=recordCard(r),qty=productStock(r.id),low=qty<=Number(r.details?.lowLimit||0);
+  card.prepend(node("div",t("available")+": "+Math.round(qty*1000)/1000+(low?" · "+t("lowStock"):""),low?"total red":"total"));
+  card.append(node("div",t("salePrice")+": Rs. "+money(r.details?.salePrice)+" · "+t("stockValue")+": Rs. "+money(qty*r.amount),"small"));
+  $("stockList").append(card);
  });
 }
-
-function escapeHTML(value){
- return String(value||"")
- .replace(/&/g,"&amp;")
- .replace(/</g,"&lt;")
- .replace(/>/g,"&gt;")
- .replace(/"/g,"&quot;");
+function renderCredit(){
+ const search=$("creditSearch").value.trim().toLowerCase();$("creditList").replaceChildren();
+ accounts().filter(a=>(a.name+" "+a.phone).toLowerCase().includes(search)).sort((a,b)=>a.name.localeCompare(b.name)).forEach(a=>{
+  const box=node("div",null,"item");box.append(node("strong",a.name+(a.phone?" · "+a.phone:"")),node("div",t("remaining")+": Rs. "+money(a.balance),a.balance>0?"total red":"total"));
+  const history=node("details");history.append(node("summary",t("records")+" ("+a.records.length+")"));a.records.forEach(r=>history.append(recordCard(r)));box.append(history);$("creditList").append(box);
+ });
 }
-
+function clearDetails(){
+ for(const id of ["productSelect","customerSelect","customerPhone","quantity","unitPrice"])$(id).value="";
+ $("initialQty").value=0;$("salePrice").value=0;$("lowLimit").value=5;$("openingCash").value=0;$("saleMode").value="cash";
+}
+function updateForm(){
+ text($("entryTitle"),t(currentTab));text($("nameLabel"),t(currentTab==="credit"?"customer":currentTab==="purchase"?"supplier":currentTab==="closing"?"closingDetail":"name"));
+ $("entryName").placeholder=t("name");
+ const linked=["sale","purchase","credit"].includes(currentTab),credit=["credit","credit_payment"].includes(currentTab),stock=currentTab==="stock_item",closing=currentTab==="closing";
+ if(stock)text($("nameLabel"),t("itemName"));
+ if(currentTab==="credit_payment")text($("nameLabel"),t("customer"));
+ if(currentTab==="visit")text($("nameLabel"),t("visitor"));
+ text(document.querySelector('label[for="amount"]'),t(stock?"stockCost":closing?"actualCash":"amount"));
+ $("productFields").classList.toggle("hidden",!linked);
+ $("quantityFields").classList.toggle("hidden",!linked||!$("productSelect").value);
+ $("customerFields").classList.toggle("hidden",!credit);
+ $("inventoryFields").classList.toggle("hidden",!stock);
+ $("closingFields").classList.toggle("hidden",!closing);
+ $("saleModeFields").classList.toggle("hidden",currentTab!=="sale");
+ $("stockPanel").classList.toggle("hidden",!stock);
+ $("creditPanel").classList.toggle("hidden",!credit);
+ $("stockSearch").placeholder=t("search");$("creditSearch").placeholder=t("search");
+ $("amount").readOnly=linked&&!!$("productSelect").value;
+ $("amount").min=stock||closing||currentTab==="visit"?"0":"0.01";
+ $("saveBtn").classList.toggle("hidden",stock&&!isOwner());
+ $("ordinaryFields").style.opacity=stock&&!isOwner()?".65":"";
+ updateChoices();renderClosing();
+ text($("saveBtn"),t(editing?"saveChanges":"save"));
+ $("editingBanner").classList.toggle("hidden",!editing);
+ $("cancelBtn").classList.toggle("hidden",!editing);
+ $("cashFields").classList.toggle("hidden",currentTab!=="cash_count");
+ $("ordinaryFields").classList.toggle("hidden",currentTab==="cash_count");
+ $("sectionRecords").classList.toggle("hidden",!!editing);
+ $("saveBtn").disabled=busy||!activeUser||!dataLoaded||(stock&&!isOwner());
+}
 async function login(){
- const mail = email.value.trim();
- const pass = password.value;
-
- if(!mail || !pass){
-  loginMessage.textContent = "ای میل اور پاس ورڈ درج کریں۔";
-  return;
- }
-
- loginBtn.disabled = true;
- loginMessage.textContent = "لاگ اِن ہو رہا ہے...";
-
- try{
-  await auth.signInWithEmailAndPassword(mail,pass);
-  password.value="";
- }catch(e){
-  loginMessage.textContent =
-  "لاگ اِن نہیں ہوا۔ ای میل اور پاس ورڈ چیک کریں۔ "+
-  e.code;
- }
-
- loginBtn.disabled = false;
+ const mail=$("email").value.trim().toLowerCase(),pass=$("password").value;
+ if(!mail||!pass){setMsg("loginMessage","loginMissing");return}
+ if(!STORE_EMAILS.includes(mail)){setMsg("loginMessage","notAllowed");return}
+ $("loginBtn").disabled=true;setMsg("loginMessage","logging");
+ try {await auth.signInWithEmailAndPassword(mail,pass);$("password").value="";setMsg("loginMessage","")}
+ catch(e){setMsg("loginMessage","loginFail",e.code||"")}
+ finally{$("loginBtn").disabled=false}
 }
-
-async function logout(){
- await auth.signOut();
-}
-
+async function logout(){if(busy)return;await auth.signOut()}
 auth.onAuthStateChanged(user=>{
-
- if(unsubscribe){
-  unsubscribe();
-  unsubscribe=null;
- }
-
- allRecords=[];
- dataLoaded=false;
-
- if(!user){
-  app.classList.add("hidden");
-  loginBox.classList.remove("hidden");
-  userEmail.textContent="دکان کا حساب کتاب";
-  return;
- }
-
- loginBox.classList.add("hidden");
- app.classList.remove("hidden");
- userEmail.textContent=user.email;
-
- status.textContent="ڈیٹا لوڈ ہو رہا ہے...";
-
- unsubscribe = recordsRef
- .orderBy("createdAt","desc")
- .onSnapshot(snapshot=>{
-
-  allRecords = snapshot.docs.map(doc=>({
-   id:doc.id,
-   ...doc.data()
-  }));
-
-  dataLoaded=true;
-
-  status.textContent=
-  "آن لائن ڈیٹا منسلک ہے — "+
-  allRecords.length+" انٹریاں";
-
-  renderRecords();
-  renderReport();
-
+ if(unsubscribe){unsubscribe();unsubscribe=null}
+ allRecords=[];dataLoaded=false;activeUser=null;editing=null;busy=false;
+ $("entryName").value="";$("amount").value="";clearCash();clearDetails();setMsg("entryMessage","");setMsg("recordNotice","");
+ $("recordList").replaceChildren();$("sectionList").replaceChildren();$("reportList").replaceChildren();$("reportResult").replaceChildren();
+ $("app").classList.add("hidden");$("loginBox").classList.remove("hidden");
+ updateHeader();updateForm();
+ if(!user)return;
+ if(!isMember(user)){setMsg("loginMessage","notAllowed");auth.signOut();return}
+ activeUser=user;$("app").classList.remove("hidden");$("loginBox").classList.add("hidden");
+ updateHeader();showTab("sale",true);setStatus();
+ unsubscribe=recordsRef.orderBy("createdAt","desc").onSnapshot(snapshot=>{
+  if(auth.currentUser?.uid!==user.uid)return;
+  allRecords=snapshot.docs.map(doc=>({...doc.data(),id:doc.id}));
+  dataLoaded=true;setStatus();updateForm();renderAll();
  },error=>{
-  dataLoaded=false;
-  status.textContent=
-  "ڈیٹا لوڈ نہیں ہوا: "+error.message;
+  if(auth.currentUser?.uid!==user.uid)return;
+  dataLoaded=false;allRecords=[];text($("status"),t("loadError")+": "+error.message);updateForm();renderAll();
  });
 });
-
-function showTab(tab,btn){
-
- document.querySelectorAll("nav button")
- .forEach(b=>b.classList.remove("active"));
-
- if(btn)btn.classList.add("active");
-
- entryPage.classList.add("hidden");
- recordsPage.classList.add("hidden");
- reportPage.classList.add("hidden");
-
- if(tab==="records"){
-  recordsPage.classList.remove("hidden");
-  renderRecords();
-  return;
- }
-
- if(tab==="report"){
-  reportPage.classList.remove("hidden");
-  renderReport();
-  return;
- }
-
- currentType=tab;
- entryTitle.textContent=types[tab];
-
- entryPage.classList.remove("hidden");
-
- entryName.value="";
- amount.value="";
- entryMessage.textContent="";
-
- nameLabel.textContent=
- tab==="credit" ? "گاہک کا نام" :
- tab==="purchase" ? "سپلائر کا نام" :
- tab==="closing" ? "کلوزنگ کی تفصیل" :
- "نام یا تفصیل";
-
+function showTab(tab,force=false){
+ if(busy&&!force)return;
+ if(![...types,"records","report"].includes(tab))return;
+ if(editing&&!force&&!confirm(t("cancel")+"?"))return;
+ editing=null;currentTab=tab;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ $("entryPage").classList.toggle("hidden",!types.includes(tab));$("recordsPage").classList.toggle("hidden",tab!=="records");$("reportPage").classList.toggle("hidden",tab!=="report");
+ $("entryDate").value=today();$("entryName").value="";$("amount").value="";clearCash();clearDetails();setMsg("entryMessage","");
+ if(tab==="cash_count")loadLegacyDraft();
+ updateForm();renderAll();
 }
-
+function clearDate(){$("filterDate").value="";renderRecords()}
+function createCashRows(){
+ for(const [prefix,values,target] of [["note",cashNotes,"notesList"],["coin",cashCoins,"coinsList"]]){
+  for(const value of values){
+   const row=node("div",null,"cash-row");row.append(node("span","Rs. "+value));
+   const input=node("input");input.type="number";input.min="0";input.max="1000000";input.step="1";input.value="0";input.inputMode="numeric";input.id=prefix+value;input.setAttribute("aria-label",prefix+" "+value);input.addEventListener("input",calculateCash);row.append(input);
+   const out=node("span","0");out.id=prefix+"Total"+value;row.append(out);$(target).append(row);
+  }
+ }
+}
+function cashValues(){
+ const counts={};let notes=0,coins=0,valid=true;
+ for(const [prefix,values] of [["note",cashNotes],["coin",cashCoins]])for(const value of values){
+  const n=Number($(prefix+value).value||0);
+  if(!Number.isSafeInteger(n)||n<0||n>1000000)valid=false;
+  counts[prefix+value]=n;
+  const subtotal=Number.isFinite(n)?n*value:0;text($(prefix+"Total"+value),money(subtotal));
+  if(prefix==="note")notes+=subtotal;else coins+=subtotal;
+ }
+ return{counts,notes,coins,total:notes+coins,valid}
+}
+function calculateCash(){const cash=cashValues();text($("notesTotal"),money(cash.notes));text($("coinsTotal"),money(cash.coins));text($("grandTotal"),money(cash.total));return cash}
+function clearCash(){for(const [p,vs] of [["note",cashNotes],["coin",cashCoins]])for(const v of vs){if($(p+v))$(p+v).value=0}legacyDraftLoaded=false;$("localDraftNotice").classList.add("hidden");calculateCash()}
+function loadLegacyDraft(){
+ try {const raw=localStorage.getItem("bismillahCashCounting");if(!raw)return;const saved=JSON.parse(raw);
+ for(const [p,vs] of [["note",cashNotes],["coin",cashCoins]])for(const v of vs){const n=Number(saved[p+v]||0);if(Number.isSafeInteger(n)&&n>=0&&n<=1000000)$(p+v).value=n}
+ legacyDraftLoaded=true;$("localDraftNotice").classList.remove("hidden");calculateCash()
+ }catch(e){console.warn("Local cash draft could not be loaded.")}
+}
+function resetCashData(){if(busy||!confirm(t("confirmReset")))return;const wasLegacy=legacyDraftLoaded;clearCash();legacyDraftLoaded=wasLegacy;if(wasLegacy)$("localDraftNotice").classList.remove("hidden")}
+function validDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))}
+function versionOf(record){return JSON.stringify({type:record.type,date:record.date,name:record.name,amount:record.amount,cashCounts:record.cashCounts??null,details:record.details??null,updatedAt:record.updatedAt?.toMillis?.()??null})}
 async function saveEntry(){
-
- const date=entryDate.value;
- const name=entryName.value.trim();
- const value=Number(amount.value);
-
- if(!auth.currentUser){
-  entryMessage.textContent="پہلے لاگ اِن کریں۔";
-  return;
+ if(busy)return;
+ const user=auth.currentUser;if(!isMember(user)){setMsg("entryMessage","signIn");return}
+ if(!dataLoaded){setMsg("entryMessage","noData");return}
+ if((editing||currentTab==="stock_item")&&!isOwner(user)){setMsg("entryMessage","adminOnly");return}
+ const date=$("entryDate").value,name=$("entryName").value.trim();
+ const cash=currentTab==="cash_count"?calculateCash():null;
+ const amount=cash?cash.total:Number($("amount").value);
+ const detail={};const stock=currentTab==="stock_item",closing=currentTab==="closing",visit=currentTab==="visit";
+ const productId=$("productSelect").value;
+ if(["sale","credit","purchase"].includes(currentTab)&&productId){
+  const quantity=Number($("quantity").value),unitPrice=Number($("unitPrice").value);
+  const available=productStock(productId,editing?.id);
+  if(!Number.isFinite(quantity)||quantity<=0||quantity>100000000||!Number.isFinite(unitPrice)||unitPrice<=0||available===null){setMsg("entryMessage","invalidDetails");return}
+  if(currentTab!=="purchase"&&quantity>available+0.0000001){setMsg("entryMessage","stockInsufficient");return}
+  Object.assign(detail,{productId,quantity,unitPrice});
  }
-
- if(!date || !Number.isFinite(value) || value<=0){
-  entryMessage.textContent="درست تاریخ اور رقم درج کریں۔";
-  return;
+ if(currentTab==="sale")detail.mode=$("saleMode").value;
+ if(["credit","credit_payment"].includes(currentTab)){
+  detail.phone=$("customerPhone").value.trim();
+  if(!name){setMsg("entryMessage","customerRequired");return}
+  if(currentTab==="credit_payment"){
+   const a=accounts(editing?.id).find(a=>a.key===customerKey(name,detail.phone));
+   if(!a||amount>a.balance+0.000001){setMsg("entryMessage","overPayment");return}
+  }
  }
-
- if(currentType==="credit" && !name){
-  entryMessage.textContent="گاہک کا نام درج کریں۔";
-  return;
+ if(stock){
+  Object.assign(detail,{quantity:Number($("initialQty").value),salePrice:Number($("salePrice").value),lowLimit:Number($("lowLimit").value)});
+  if(!name||Object.values(detail).some(n=>!Number.isFinite(n)||n<0||n>100000000)){setMsg("entryMessage","invalidDetails");return}
  }
-
- saveBtn.disabled=true;
- entryMessage.textContent="محفوظ ہو رہا ہے...";
-
+ if(closing){detail.opening=Number($("openingCash").value);if(!Number.isFinite(detail.opening)||detail.opening<0){setMsg("entryMessage","invalidDetails");return}}
+ if(visit&&!name){setMsg("entryMessage","invalidDetails");return}
+ if(!validDate(date)||!Number.isFinite(amount)||amount<0||(!cash&&!stock&&!closing&&!visit&&amount<=0)){setMsg("entryMessage","invalid");return}
+ if(cash&&!cash.valid){setMsg("entryMessage","invalidCount");return}
+ if(currentTab==="credit"&&!name){setMsg("entryMessage","customerRequired");return}
+ const values={date,name:cash?"":name,amount,details:detail};
+ if(cash)values.cashCounts=cash.counts;
+ const edit=editing,fromLegacy=legacyDraftLoaded;
+ busy=true;updateForm();setMsg("entryMessage","saving");
  try{
-
-  await recordsRef.add({
-   type:currentType,
-   date:date,
-   name:name,
-   amount:value,
-   createdBy:auth.currentUser.email,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-
-  entryName.value="";
-  amount.value="";
-
-  entryMessage.textContent="انٹری محفوظ ہو گئی۔";
-
- }catch(error){
-
-  entryMessage.textContent=
-  "انٹری محفوظ نہیں ہوئی: "+error.message;
-
- }
-
- saveBtn.disabled=false;
+  if(edit){
+   const ref=recordsRef.doc(edit.id);
+   await db.runTransaction(async tx=>{
+    const doc=await tx.get(ref);
+    if(!doc.exists)throw new Error(t("missing"));
+    if(versionOf(doc.data())!==edit.version)throw new Error(t("recordChanged"));
+    tx.update(ref,{...values,updatedBy:accountEmail(user),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   });
+  }else{
+   await recordsRef.add({type:currentTab,...values,createdBy:accountEmail(user),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  }
+  if(auth.currentUser?.uid!==user.uid)return;
+  if(fromLegacy&&!edit)localStorage.removeItem("bismillahCashCounting");
+  editing=null;$("entryName").value="";$("amount").value="";clearCash();clearDetails();
+  setMsg("entryMessage",edit?"updated":"saved");
+ }catch(e){if(auth.currentUser?.uid===user.uid)setMsg("entryMessage","saveError",e.message)}
+ finally{busy=false;updateForm();renderAll()}
 }
-
+function editRecord(id){
+ if(!isOwner()){setMsg("recordNotice","adminOnly");return}
+ if(busy)return;
+ const record=allRecords.find(r=>r.id===id);
+ if(!record||!types.includes(record.type)){setMsg("recordNotice","missing");return}
+ if(editing&&!confirm(t("cancel")+"?"))return;
+ showTab(record.type,true);
+ editing={id:record.id,version:versionOf(record)};
+ $("entryDate").value=record.date;$("entryName").value=record.name||"";$("amount").value=record.amount??"";
+ clearCash();
+ if(record.type==="cash_count")for(const [p,vs] of [["note",cashNotes],["coin",cashCoins]])for(const v of vs)$(p+v).value=record.cashCounts?.[p+v]??0;
+ const d=record.details||{};clearDetails();updateChoices();
+ $("productSelect").value=d.productId||"";$("quantity").value=d.quantity??"";$("unitPrice").value=d.unitPrice??"";
+ $("customerPhone").value=d.phone||"";$("saleMode").value=d.mode||"separate";
+ if(record.type==="stock_item"){$("initialQty").value=d.quantity??0;$("salePrice").value=d.salePrice??0;$("lowLimit").value=d.lowLimit??5}
+ $("openingCash").value=d.opening??0;
+ calculateCash();updateForm();renderAll();$("entryPage").scrollIntoView({behavior:"smooth"});
+}
+function cancelEdit(){if(busy)return;editing=null;showTab(currentTab,true)}
+async function deleteRecord(id){
+ if(!isOwner()){setMsg("recordNotice","adminOnly");return}
+ if(busy)return;
+ const record=allRecords.find(r=>r.id===id);
+ if(!record){setMsg("recordNotice","missing");return}
+ if(record.type==="stock_item"&&allRecords.some(r=>r.details?.productId===id)){alert(t("stockInUse"));return}
+ if(!confirm(t("confirmDelete")+"\n"+t(record.type)+" — Rs. "+money(record.amount)+"\n"+record.date+" — "+(record.name||"")))return;
+ const user=auth.currentUser;busy=true;updateForm();renderAll();
+ try{
+  const ref=recordsRef.doc(id);
+  await db.runTransaction(async tx=>{const doc=await tx.get(ref);if(!doc.exists)throw new Error(t("missing"));if(versionOf(doc.data())!==versionOf(record))throw new Error(t("recordChanged"));tx.delete(ref)});
+  if(editing?.id===id){editing=null;showTab(currentTab,true)}
+  setMsg("recordNotice","deleted");setMsg("entryMessage","deleted");
+ }catch(e){setMsg("recordNotice","deleteError",e.message);setMsg("entryMessage","deleteError",e.message);alert(t("deleteError")+": "+e.message)}
+ finally{if(auth.currentUser?.uid===user.uid){busy=false;updateForm();renderAll()}}
+}
+function recordCard(r){
+ const e=node("div",null,"item");e.append(node("strong",t(r.type)));
+ if(r.name)e.append(node("div",r.name));
+ const d=r.details||{};
+ if(d.productId){const item=allRecords.find(i=>i.id===d.productId);e.append(node("div",(item?.name||t("product"))+" × "+d.quantity+" @ Rs. "+money(d.unitPrice),"small"))}
+ if(d.phone)e.append(node("div",d.phone,"small"));
+ if(r.type==="closing"&&"opening" in d){const expected=d.opening+dayCash(r.date,r.id);e.append(node("div",t("openingCash")+": Rs. "+money(d.opening)+" · "+t("expectedCash")+": Rs. "+money(expected)+" · "+t("difference")+": Rs. "+money(r.amount-expected),"small"))}
+ if(r.type==="sale"&&d.mode)e.append(node("div",t(d.mode==="cash"?"cashSale":"separateCash"),"small"));
+ e.append(node("div","Rs. "+money(r.amount),"total"));e.append(node("div",r.date||"","small"));
+ e.append(node("div",t("addedBy")+": "+(r.createdBy||"—"),"small"));
+ if(r.updatedBy)e.append(node("div",t("lastEdit")+": "+r.updatedBy,"small"));
+ if(r.type==="cash_count"&&r.cashCounts){const quantities=[];for(const [p,vs] of [["note",cashNotes],["coin",cashCoins]])for(const v of vs){const n=r.cashCounts[p+v];if(n)quantities.push(t(p==="note"?"notes":"coins")+" Rs. "+v+" × "+n)}e.append(node("div",quantities.join(" · ")||t("savedCounts"),"small"))}
+ if(isOwner()){
+  const actions=node("div",null,"actions");
+  if(types.includes(r.type)){const edit=node("button",t("edit"));edit.disabled=busy;edit.onclick=()=>editRecord(r.id);actions.append(edit)}
+  const del=node("button",t("remove"),"danger");del.disabled=busy;del.onclick=()=>deleteRecord(r.id);actions.append(del);e.append(actions);
+ }
+ return e;
+}
+function fillList(id,list){const e=$(id);e.replaceChildren();if(!dataLoaded){e.append(node("p",t("noData")));return}if(!list.length){e.append(node("p",t("empty")));return}list.forEach(r=>e.append(recordCard(r)))}
 function renderRecords(){
-
- if(!dataLoaded){
-  recordList.textContent="ڈیٹا ابھی دستیاب نہیں۔";
-  return;
- }
-
- const list=allRecords.filter(
- r=>r.date===filterDate.value
- );
-
- if(!list.length){
-  recordList.innerHTML="<p>اس تاریخ کی کوئی انٹری نہیں۔</p>";
-  return;
- }
-
- recordList.innerHTML=list.map(r=>`
-
- <div class="item">
- <strong>${escapeHTML(types[r.type]||r.type)}</strong>
-
- <div>${escapeHTML(r.name||"-")}</div>
-
- <div class="total">${money(r.amount)} روپے</div>
-
- <div class="small">
- ${escapeHTML(r.date)}<br>
- ${escapeHTML(r.createdBy)}
- </div>
- </div>
-
- `).join("");
+ const date=$("filterDate").value,type=$("filterType").value;
+ const list=allRecords.filter(r=>(!date||r.date===date)&&(!type||r.type===type));
+ text($("recordCount"),dataLoaded?list.length+" "+t("entries"):"");
+ fillList("recordList",list);
 }
-
 function renderReport(){
-
- if(!dataLoaded){
-  reportResult.textContent="ڈیٹا ابھی دستیاب نہیں۔";
-  return;
- }
-
- const list=allRecords.filter(
- r=>r.date===reportDate.value
- );
-
- const sum=type=>list
- .filter(r=>r.type===type)
- .reduce((total,r)=>total+Number(r.amount||0),0);
-
- const sale=sum("sale");
- const cash=sum("cash");
- const credit=sum("credit");
- const expense=sum("expense");
- const purchase=sum("purchase");
- const closing=sum("closing");
-
- const balance=cash-expense-purchase;
-
- reportResult.innerHTML=`
-
- <div class="summary">
-
- <div class="card">
- سیل
- <div class="total">${money(sale)}</div>
- </div>
-
- <div class="card">
- کیش وصولی
- <div class="total">${money(cash)}</div>
- </div>
-
- <div class="card">
- ادھار
- <div class="total">${money(credit)}</div>
- </div>
-
- <div class="card">
- خرچ
- <div class="total red">${money(expense)}</div>
- </div>
-
- <div class="card">
- خریداری
- <div class="total red">${money(purchase)}</div>
- </div>
-
- <div class="card">
- کلوزنگ انٹری
- <div class="total">${money(closing)}</div>
- </div>
-
- </div>
-
- <div class="card">
- کیش وصولی مائنس خرچ اور خریداری
- <div class="total">${money(balance)} روپے</div>
- </div>
-
- <p class="small">
- سیل اور کیش وصولی الگ درج کریں۔
- کلوزنگ کی رقم صرف ریکارڈ ہے۔
- یہ منافع کی مکمل رپورٹ نہیں ہے۔
- </p>
- `;
+ const e=$("reportResult");e.replaceChildren();
+ const list=allRecords.filter(r=>r.date===$("reportDate").value);
+ fillList("reportList",list);
+ if(!dataLoaded){e.append(node("p",t("noData")));return}
+ const sum=type=>list.filter(r=>r.type===type).reduce((total,r)=>total+Number(r.amount||0),0);
+ const summary=node("div",null,"summary");
+ for(const type of types.filter(x=>!["cash_count","stock_item","closing","visit"].includes(x))){const card=node("div",t(type),"card");card.append(node("div",money(sum(type)),"total"+(["expense","purchase"].includes(type)?" red":"")));summary.append(card)}
+ const balance=node("div",t("balance"),"card");balance.append(node("div","Rs. "+money(dayCash($("reportDate").value)),"total"));
+ const saleTotal=node("div",t("totalSales"),"card");saleTotal.append(node("div","Rs. "+money(sum("sale")+list.filter(r=>r.type==="credit"&&r.details).reduce((s,r)=>s+r.amount,0)),"total"));summary.append(saleTotal);
+ for(const type of ["closing","cash_count"]){const last=list.find(r=>r.type===type);const card=node("div",t(type),"card");card.append(node("div",last?"Rs. "+money(last.amount):"—","total"));summary.append(card)}
+ e.append(summary,balance,node("p",t("reportHint"),"small"));
 }
-
-showTab("sale",document.querySelector("nav button"));
+function renderAll(){
+ renderRecords();renderReport();updateChoices();renderStock();renderCredit();renderClosing();
+ fillList("sectionList",allRecords.filter(r=>r.type===currentTab&&r.date===$("entryDate").value));
+}
+$("amount").addEventListener("input",renderClosing);createCashRows();$("entryDate").value=today();$("filterDate").value=today();$("reportDate").value=today();changeLanguage(language);showTab("sale",true);
 </script>
-
 </body>
 </html>
-<script>
-const translations = {
-"دکان کا حساب کتاب":"Store Accounting",
-"دکان لاگ اِن":"Store Login",
-"ای میل":"Email",
-"پاس ورڈ":"Password",
-"لاگ اِن کریں":"Login",
-"Logout":"Logout",
-"روزانہ سیل":"Daily Sales",
-"کیش وصولی":"Cash Received",
-"ادھار":"Credit",
-"خرچ":"Expenses",
-"خریداری":"Purchases",
-"کلوزنگ":"Closing",
-"تمام انٹری":"All Entries",
-"رپورٹ":"Report",
-"تاریخ":"Date",
-"تفصیل":"Description",
-"نام یا تفصیل":"Name or Description",
-"رقم (روپے)":"Amount (PKR)",
-"انٹری محفوظ کریں":"Save Entry",
-"تاریخ منتخب کریں":"Select Date",
-"ریکارڈ دیکھیں":"View Records",
-"رپورٹ دیکھیں":"View Report",
-"روزانہ رپورٹ":"Daily Report",
-"گاہک کا نام":"Customer Name",
-"سپلائر کا نام":"Supplier Name",
-"کلوزنگ کی تفصیل":"Closing Details",
-"ڈیٹا لوڈ ہو رہا ہے...":"Loading data...",
-"ڈیٹا ابھی دستیاب نہیں۔":"Data is not available yet.",
-"انٹری محفوظ ہو گئی۔":"Entry saved successfully.",
-"محفوظ ہو رہا ہے...":"Saving...",
-"پہلے لاگ اِن کریں۔":"Please login first.",
-"درست تاریخ اور رقم درج کریں۔":"Enter a valid date and amount.",
-"گاہک کا نام درج کریں۔":"Enter customer name.",
-"ای میل اور پاس ورڈ درج کریں۔":"Enter email and password.",
-"لاگ اِن ہو رہا ہے...":"Logging in...",
-"لاگ اِن نہیں ہوا۔ ای میل اور پاس ورڈ چیک کریں۔":"Login failed. Check your email and password.",
-"آن لائن ڈیٹا منسلک ہے —":"Online data connected —",
-"انٹریاں":"entries",
-"اس تاریخ کی کوئی انٹری نہیں۔":"No entries for this date.",
-"روپے":"PKR",
-"سیل":"Sales",
-"کیش وصولی مائنس خرچ اور خریداری":"Cash received minus expenses and purchases",
-"کلوزنگ انٹری":"Closing Entry",
-"سیل اور کیش وصولی الگ درج کریں۔":"Enter sales and cash received separately.",
-"کلوزنگ کی رقم صرف ریکارڈ ہے۔":"Closing amount is for record only.",
-"یہ منافع کی مکمل رپورٹ نہیں ہے۔":"This is not a complete profit report."
-};
-
-let appLanguage = localStorage.getItem("storeLanguage") || "en";
-
-function translateApp(){
-
- document.documentElement.lang = appLanguage === "en" ? "en" : "ur";
- document.documentElement.dir = appLanguage === "en" ? "ltr" : "rtl";
-
- document.querySelectorAll("button").forEach(btn=>{
-  btn.style.direction = "ltr";
- });
-
- document.querySelectorAll("input").forEach(input=>{
-  if(input.placeholder){
-   let original = input.dataset.originalPlaceholder;
-
-   if(!original){
-    original = input.placeholder;
-    input.dataset.originalPlaceholder = original;
-   }
-
-   input.placeholder = appLanguage === "en"
-    ? (translations[original] || original)
-    : original;
-  }
- });
-
- const walker = document.createTreeWalker(
-  document.body,
-  NodeFilter.SHOW_TEXT
- );
-
- const nodes = [];
-
- while(walker.nextNode()){
-  nodes.push(walker.currentNode);
- }
-
- nodes.forEach(node=>{
-
-  if(node.parentElement.closest("#languageButtons, script")){
-   return;
-  }
-
-  let value = node.nodeValue;
-
-  if(appLanguage === "en"){
-
-   Object.keys(translations).forEach(ur=>{
-    value = value.split(ur).join(translations[ur]);
-   });
-
-  }else{
-
-   Object.keys(translations)
-   .sort((a,b)=>translations[b].length-translations[a].length)
-   .forEach(ur=>{
-    value = value.split(translations[ur]).join(ur);
-   });
-
-  }
-
-  if(value !== node.nodeValue){
-   node.nodeValue = value;
-  }
- });
-}
-
-function changeLanguage(language){
-
- appLanguage = language;
-
- localStorage.setItem("storeLanguage",language);
-
- document.getElementById("englishButton").style.background =
- language === "en" ? "#15803d" : "#475569";
-
- document.getElementById("urduButton").style.background =
- language === "ur" ? "#15803d" : "#475569";
-
- translateApp();
-}
-
-const languageBox = document.createElement("div");
-
-languageBox.id = "languageButtons";
-languageBox.style.display = "flex";
-languageBox.style.justifyContent = "center";
-languageBox.style.gap = "10px";
-languageBox.style.padding = "12px";
-languageBox.style.direction = "ltr";
-
-languageBox.innerHTML = `
-<button id="englishButton" onclick="changeLanguage('en')">
-English
-</button>
-
-<button id="urduButton" onclick="changeLanguage('ur')">
-اردو
-</button>
-`;
-
-document.querySelector("header").appendChild(languageBox);
-
-const languageObserver = new MutationObserver(()=>{
- translateApp();
-});
-
-languageObserver.observe(document.body,{
- childList:true,
- subtree:true,
- characterData:true
-});
-
-changeLanguage(appLanguage);
-</script>
-<style>
-.cash-box {
-  background: white;
-  padding: 15px;
-  border-radius: 12px;
-  margin: 15px 0;
-  box-shadow: 0 2px 8px #ccc;
-  font-family: Arial;
-  color: black;
-}
-
-.cash-box h2 {
-  text-align: center;
-}
-
-.cash-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #ddd;
-  gap: 5px;
-}
-
-.cash-row input {
-  width: 75px;
-  padding: 8px;
-  font-size: 16px;
-}
-
-.cash-total {
-  background: #e6f4ea;
-  padding: 12px;
-  margin-top: 10px;
-  border-radius: 8px;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.cash-button {
-  background: green;
-  color: white;
-  border: none;
-  padding: 12px;
-  width: 100%;
-  border-radius: 8px;
-  margin-top: 8px;
-  font-size: 16px;
-}
-
-.cash-lang {
-  padding: 8px;
-  margin: 5px;
-}
-</style>
-
-<div class="cash-box">
-
-  <button class="cash-lang"
-    onclick="cashLanguage('ur')">
-    اردو
-  </button>
-
-  <button class="cash-lang"
-    onclick="cashLanguage('en')">
-    English
-  </button>
-
-  <h2 id="cashTitle">
-    نوٹ اور سکے گنیں
-  </h2>
-
-  <h3 id="notesTitle">نوٹ</h3>
-
-  <div id="notesList"></div>
-
-  <h3 id="coinsTitle">سکے</h3>
-
-  <div id="coinsList"></div>
-
-  <div class="cash-total">
-    <span id="notesText">نوٹوں کی رقم</span>:
-    Rs. <span id="notesTotal">0</span>
-  </div>
-
-  <div class="cash-total">
-    <span id="coinsText">سکوں کی رقم</span>:
-    Rs. <span id="coinsTotal">0</span>
-  </div>
-
-  <div class="cash-total">
-    <span id="grandText">کل رقم</span>:
-    Rs. <span id="grandTotal">0</span>
-  </div>
-
-  <button class="cash-button"
-    id="saveCash"
-    onclick="saveCashData()">
-    محفوظ کریں
-  </button>
-
-  <button class="cash-button"
-    id="resetCash"
-    style="background:#c0392b"
-    onclick="resetCashData()">
-    دوبارہ شروع کریں
-  </button>
-
-  <p id="cashMessage"></p>
-
-</div>
-
-<script>
-const cashNotes = [
-  5000, 1000, 500, 100, 75, 50, 20, 10
-];
-
-const cashCoins = [
-  50, 20, 10, 5, 2, 1
-];
-
-let cashCurrentLanguage = "ur";
-
-function createCashRows() {
-
-  let notesHTML = "";
-  let coinsHTML = "";
-
-  cashNotes.forEach(function(value) {
-
-    notesHTML += `
-      <div class="cash-row">
-        <span>Rs. ${value}</span>
-
-        <input
-          type="number"
-          min="0"
-          value="0"
-          id="note${value}"
-          oninput="calculateCash()">
-
-        <span>
-          Rs. <b id="noteTotal${value}">0</b>
-        </span>
-      </div>
-    `;
-
-  });
-
-  cashCoins.forEach(function(value) {
-
-    coinsHTML += `
-      <div class="cash-row">
-        <span>Rs. ${value}</span>
-
-        <input
-          type="number"
-          min="0"
-          value="0"
-          id="coin${value}"
-          oninput="calculateCash()">
-
-        <span>
-          Rs. <b id="coinTotal${value}">0</b>
-        </span>
-      </div>
-    `;
-
-  });
-
-  document.getElementById("notesList").innerHTML = notesHTML;
-  document.getElementById("coinsList").innerHTML = coinsHTML;
-}
-
-function calculateCash() {
-
-  let notesSum = 0;
-  let coinsSum = 0;
-
-  cashNotes.forEach(function(value) {
-
-    let quantity = Math.max(
-      0,
-      Number(document.getElementById("note" + value).value) || 0
-    );
-
-    let total = quantity * value;
-
-    document.getElementById("noteTotal" + value).innerText =
-      total.toLocaleString("en-PK");
-
-    notesSum += total;
-  });
-
-  cashCoins.forEach(function(value) {
-
-    let quantity = Math.max(
-      0,
-      Number(document.getElementById("coin" + value).value) || 0
-    );
-
-    let total = quantity * value;
-
-    document.getElementById("coinTotal" + value).innerText =
-      total.toLocaleString("en-PK");
-
-    coinsSum += total;
-  });
-
-  document.getElementById("notesTotal").innerText =
-    notesSum.toLocaleString("en-PK");
-
-  document.getElementById("coinsTotal").innerText =
-    coinsSum.toLocaleString("en-PK");
-
-  document.getElementById("grandTotal").innerText =
-    (notesSum + coinsSum).toLocaleString("en-PK");
-}
-
-function saveCashData() {
-
-  let data = {};
-
-  cashNotes.forEach(function(value) {
-    data["note" + value] =
-      document.getElementById("note" + value).value;
-  });
-
-  cashCoins.forEach(function(value) {
-    data["coin" + value] =
-      document.getElementById("coin" + value).value;
-  });
-
-  localStorage.setItem(
-    "bismillahCashCounting",
-    JSON.stringify(data)
-  );
-
-  document.getElementById("cashMessage").innerText =
-    cashCurrentLanguage === "ur"
-      ? "حساب محفوظ ہو گیا"
-      : "Cash saved successfully";
-}
-
-function loadCashData() {
-
-  let saved = localStorage.getItem(
-    "bismillahCashCounting"
-  );
-
-  if (saved) {
-
-    let data = JSON.parse(saved);
-
-    Object.keys(data).forEach(function(key) {
-
-      let field = document.getElementById(key);
-
-      if (field) {
-        field.value = data[key];
-      }
-    });
-  }
-
-  calculateCash();
-}
-
-function resetCashData() {
-
-  let confirmText =
-    cashCurrentLanguage === "ur"
-      ? "کیا آپ تمام گنتی صفر کرنا چاہتے ہیں؟"
-      : "Do you want to reset all quantities?";
-
-  if (!confirm(confirmText)) return;
-
-  cashNotes.forEach(function(value) {
-    document.getElementById("note" + value).value = 0;
-  });
-
-  cashCoins.forEach(function(value) {
-    document.getElementById("coin" + value).value = 0;
-  });
-
-  localStorage.removeItem("bismillahCashCounting");
-
-  document.getElementById("cashMessage").innerText = "";
-
-  calculateCash();
-}
-
-function cashLanguage(language) {
-
-  cashCurrentLanguage = language;
-
-  if (language === "en") {
-
-    document.getElementById("cashTitle").innerText =
-      "Cash Counting";
-
-    document.getElementById("notesTitle").innerText =
-      "Notes";
-
-    document.getElementById("coinsTitle").innerText =
-      "Coins";
-
-    document.getElementById("notesText").innerText =
-      "Notes Total";
-
-    document.getElementById("coinsText").innerText =
-      "Coins Total";
-
-    document.getElementById("grandText").innerText =
-      "Grand Total";
-
-    document.getElementById("saveCash").innerText =
-      "Save Cash";
-
-    document.getElementById("resetCash").innerText =
-      "Reset";
-
-  } else {
-
-    document.getElementById("cashTitle").innerText =
-      "نوٹ اور سکے گنیں";
-
-    document.getElementById("notesTitle").innerText =
-      "نوٹ";
-
-    document.getElementById("coinsTitle").innerText =
-      "سکے";
-
-    document.getElementById("notesText").innerText =
-      "نوٹوں کی رقم";
-
-    document.getElementById("coinsText").innerText =
-      "سکوں کی رقم";
-
-    document.getElementById("grandText").innerText =
-      "کل رقم";
-
-    document.getElementById("saveCash").innerText =
-      "محفوظ کریں";
-
-    document.getElementById("resetCash").innerText =
-      "دوبارہ شروع کریں";
-  }
-
-  localStorage.setItem("cashLanguage", language);
-}
-
-createCashRows();
-
-cashLanguage(
-  localStorage.getItem("cashLanguage") || "ur"
-);
-
-loadCashData();
-
-</script>
