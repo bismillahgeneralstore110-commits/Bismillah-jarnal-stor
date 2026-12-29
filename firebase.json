@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "bismillah-jarnal-stor",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".git/**",
+      ".github/**"
+    ]
+  }
+}
