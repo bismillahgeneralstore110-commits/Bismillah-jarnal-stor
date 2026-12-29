@@ -533,3 +533,168 @@ showTab("sale",document.querySelector("nav button"));
 
 </body>
 </html>
+<script>
+const translations = {
+"دکان کا حساب کتاب":"Store Accounting",
+"دکان لاگ اِن":"Store Login",
+"ای میل":"Email",
+"پاس ورڈ":"Password",
+"لاگ اِن کریں":"Login",
+"Logout":"Logout",
+"روزانہ سیل":"Daily Sales",
+"کیش وصولی":"Cash Received",
+"ادھار":"Credit",
+"خرچ":"Expenses",
+"خریداری":"Purchases",
+"کلوزنگ":"Closing",
+"تمام انٹری":"All Entries",
+"رپورٹ":"Report",
+"تاریخ":"Date",
+"تفصیل":"Description",
+"نام یا تفصیل":"Name or Description",
+"رقم (روپے)":"Amount (PKR)",
+"انٹری محفوظ کریں":"Save Entry",
+"تاریخ منتخب کریں":"Select Date",
+"ریکارڈ دیکھیں":"View Records",
+"رپورٹ دیکھیں":"View Report",
+"روزانہ رپورٹ":"Daily Report",
+"گاہک کا نام":"Customer Name",
+"سپلائر کا نام":"Supplier Name",
+"کلوزنگ کی تفصیل":"Closing Details",
+"ڈیٹا لوڈ ہو رہا ہے...":"Loading data...",
+"ڈیٹا ابھی دستیاب نہیں۔":"Data is not available yet.",
+"انٹری محفوظ ہو گئی۔":"Entry saved successfully.",
+"محفوظ ہو رہا ہے...":"Saving...",
+"پہلے لاگ اِن کریں۔":"Please login first.",
+"درست تاریخ اور رقم درج کریں۔":"Enter a valid date and amount.",
+"گاہک کا نام درج کریں۔":"Enter customer name.",
+"ای میل اور پاس ورڈ درج کریں۔":"Enter email and password.",
+"لاگ اِن ہو رہا ہے...":"Logging in...",
+"لاگ اِن نہیں ہوا۔ ای میل اور پاس ورڈ چیک کریں۔":"Login failed. Check your email and password.",
+"آن لائن ڈیٹا منسلک ہے —":"Online data connected —",
+"انٹریاں":"entries",
+"اس تاریخ کی کوئی انٹری نہیں۔":"No entries for this date.",
+"روپے":"PKR",
+"سیل":"Sales",
+"کیش وصولی مائنس خرچ اور خریداری":"Cash received minus expenses and purchases",
+"کلوزنگ انٹری":"Closing Entry",
+"سیل اور کیش وصولی الگ درج کریں۔":"Enter sales and cash received separately.",
+"کلوزنگ کی رقم صرف ریکارڈ ہے۔":"Closing amount is for record only.",
+"یہ منافع کی مکمل رپورٹ نہیں ہے۔":"This is not a complete profit report."
+};
+
+let appLanguage = localStorage.getItem("storeLanguage") || "en";
+
+function translateApp(){
+
+ document.documentElement.lang = appLanguage === "en" ? "en" : "ur";
+ document.documentElement.dir = appLanguage === "en" ? "ltr" : "rtl";
+
+ document.querySelectorAll("button").forEach(btn=>{
+  btn.style.direction = "ltr";
+ });
+
+ document.querySelectorAll("input").forEach(input=>{
+  if(input.placeholder){
+   let original = input.dataset.originalPlaceholder;
+
+   if(!original){
+    original = input.placeholder;
+    input.dataset.originalPlaceholder = original;
+   }
+
+   input.placeholder = appLanguage === "en"
+    ? (translations[original] || original)
+    : original;
+  }
+ });
+
+ const walker = document.createTreeWalker(
+  document.body,
+  NodeFilter.SHOW_TEXT
+ );
+
+ const nodes = [];
+
+ while(walker.nextNode()){
+  nodes.push(walker.currentNode);
+ }
+
+ nodes.forEach(node=>{
+
+  if(node.parentElement.closest("#languageButtons, script")){
+   return;
+  }
+
+  let value = node.nodeValue;
+
+  if(appLanguage === "en"){
+
+   Object.keys(translations).forEach(ur=>{
+    value = value.split(ur).join(translations[ur]);
+   });
+
+  }else{
+
+   Object.keys(translations)
+   .sort((a,b)=>translations[b].length-translations[a].length)
+   .forEach(ur=>{
+    value = value.split(translations[ur]).join(ur);
+   });
+
+  }
+
+  if(value !== node.nodeValue){
+   node.nodeValue = value;
+  }
+ });
+}
+
+function changeLanguage(language){
+
+ appLanguage = language;
+
+ localStorage.setItem("storeLanguage",language);
+
+ document.getElementById("englishButton").style.background =
+ language === "en" ? "#15803d" : "#475569";
+
+ document.getElementById("urduButton").style.background =
+ language === "ur" ? "#15803d" : "#475569";
+
+ translateApp();
+}
+
+const languageBox = document.createElement("div");
+
+languageBox.id = "languageButtons";
+languageBox.style.display = "flex";
+languageBox.style.justifyContent = "center";
+languageBox.style.gap = "10px";
+languageBox.style.padding = "12px";
+languageBox.style.direction = "ltr";
+
+languageBox.innerHTML = `
+<button id="englishButton" onclick="changeLanguage('en')">
+English
+</button>
+
+<button id="urduButton" onclick="changeLanguage('ur')">
+اردو
+</button>
+`;
+
+document.querySelector("header").appendChild(languageBox);
+
+const languageObserver = new MutationObserver(()=>{
+ translateApp();
+});
+
+languageObserver.observe(document.body,{
+ childList:true,
+ subtree:true,
+ characterData:true
+});
+
+changeLanguage(appLanguage);
+</script>
