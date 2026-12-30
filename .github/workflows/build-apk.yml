@@ -5,17 +5,13 @@ on:
   push:
     branches:
       - main
-      - master
-
-permissions:
-  contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -26,45 +22,65 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare Android project
+      - name: Install Capacitor
         run: |
-          mkdir -p apk-build/www
-          cp index.html apk-build/www/
-          cp manifest.json sw.js icon-192.png icon-512.png apk-build/www/
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
 
-          cd apk-build
-          npm init -y
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          npm install @capacitor/core@7
+          npm install -D @capacitor/cli@7
+          npm install @capacitor/android@7
 
-          npx cap init "Bismillah General Store" "com.bismillah.generalstore" --web-dir=www
-          npx cap add android
+      - name: Prepare Web Files
+        run: |
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
+
+            if [ -f public/index.html ]; then
+              mkdir -p www
+              cp -r public/. www/
+            else
+              mkdir -p www
+              tar \
+                --exclude='.git' \
+                --exclude='.github' \
+                --exclude='node_modules' \
+                --exclude='android' \
+                --exclude='www' \
+                -cf - . | tar -xf - -C www
+            fi
+
+            test -f www/index.html
+
+            npx cap init \
+              "Bismillah General Store" \
+              "com.bismillah.generalstore" \
+              --web-dir=www
+          fi
+
+      - name: Create Android Project
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
           npx cap sync android
-
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build APK
         run: |
-          cd apk-build/android
+          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Rename APK
-        run: |
-          mkdir -p output
-          cp apk-build/android/app/build/outputs/apk/debug/app-debug.apk output/Bismillah-General-Store.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Bismillah-General-Store
-          path: output/Bismillah-General-Store.apk
+          name: Bismillah-General-Store-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 90
