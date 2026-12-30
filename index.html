@@ -1,14 +1,11 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bismillah General Store</title>
 
 <meta name="theme-color" content="#14532d">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
 header{background:#14532d;color:white;padding:18px;text-align:center}header h2{margin:0 0 8px}
@@ -26,36 +23,122 @@ nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}nav bu
 .cash-total{background:#e6f4ea;padding:12px;margin-top:10px;border-radius:8px;font-weight:bold}.message{overflow-wrap:anywhere}
 .editing{background:#fef3c7;color:#78350f;padding:10px;border-radius:8px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(min-width:750px){main{max-width:750px;margin:auto}nav{grid-template-columns:repeat(4,1fr)}#loginBox{max-width:500px;margin:20px auto}}
+
+:root{--brand:#064e3b;--bright:#0e765a;--gold:#eac77c;--ink:#142c27;--muted:#60746d;--line:#e0e8e4;--bg:#f4f7f5}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+button,input,select{font-size:16px;border-radius:11px}
+button{background:var(--brand);font-weight:650;padding:12px 16px;transition:background .15s,transform .15s}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #86cdb0;outline-offset:2px}
+input,select{min-height:48px;background:#fcfdfc;border:1px solid #cddbd3}
+label{font-size:14px;font-weight:650;color:#405850}
+header{background:#064e3b;color:#fff;padding:19px 22px;display:flex;justify-content:space-between;align-items:center;text-align:start;gap:15px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{background:#f4db9e;color:#064e3b;border-radius:13px;width:45px;height:45px;display:grid;place-items:center;font:700 22px Georgia,serif;flex:none}
+header h2{font-size:19px;margin:0;line-height:1.2;letter-spacing:-.3px}
+#userEmail{font-size:12px;color:#c4e6d6;overflow-wrap:anywhere;margin-top:5px}
+header .role{font-size:11px;padding:3px 7px;margin-top:5px;color:#e0fce9;background:#ffffff20}
+header .lang{margin:0;flex:none;gap:4px}
+.lang button{background:#ffffff14;font-size:12px;padding:8px 10px}
+.lang button.active{background:#f4db9e;color:#064e3b}
+#loginBox{max-width:425px;margin:42px auto 24px;padding:26px}
+.login-intro{color:var(--muted);font-size:14px;margin:0 0 22px}
+#loginBox h3{font-size:25px;margin:0 0 5px}
+#loginBtn{background:#08765a;margin-top:22px}
+#resetBtn{background:transparent;color:#08765a;padding:9px;margin-top:8px}
+#loginMessage:not(:empty){padding:11px;background:#f0f6f2;border-radius:9px;color:#294c3e}
+#splash{position:fixed;inset:0;z-index:999;background:#063b31;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;transition:opacity .35s;isolation:isolate}
+#splash:before,#splash:after{content:"";position:absolute;width:360px;height:360px;transform:rotate(45deg);border:1px solid #edcf8050;z-index:-1;border-radius:65px}
+#splash:before{top:-230px;left:-100px;box-shadow:0 0 0 20px #edcf8018,0 0 0 40px #edcf8010}
+#splash:after{bottom:-230px;right:-100px;box-shadow:0 0 0 20px #edcf8018,0 0 0 40px #edcf8010}
+.splash-logo{height:78px;width:78px;border:1px solid #eac77c;border-radius:24px;display:grid;place-items:center;margin:0 auto 27px;color:#eac77c;font:700 32px Georgia,serif}
+.arabic{font-family:"Noto Naskh Arabic","Traditional Arabic",Arial,serif;color:#f6dda7;font-size:clamp(26px,6vw,52px);line-height:1.85;margin:0 0 6px;direction:rtl}
+.splash-sub{font-size:14px;color:#d6e8df;margin:0 0 32px}
+.splash-name{font-size:clamp(17px,4vw,23px);letter-spacing:1.2px;font-weight:700}
+.loading-track{width:110px;height:3px;background:#ffffff24;border-radius:9px;overflow:hidden;margin:35px auto 0}
+.loading-track:after{content:"";display:block;width:100%;height:100%;background:#eac77c;transform-origin:left;animation:progress 3s linear}
+@keyframes progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#app{max-width:1220px;margin:0 auto;padding:14px 20px 36px}
+.appbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin-bottom:13px}
+.status{padding:7px 10px;text-align:start;background:#e5f1e9;color:#28604c;border-radius:100px;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.status.offline{background:#fff0d0;color:#8c4b0b}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap}
+.toolbar button{font-size:12px;background:#fff;color:#315d4f;border:1px solid var(--line);padding:8px 12px}
+nav#navigation{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0;margin-bottom:13px}
+nav#navigation button{background:#fff;color:#36584d;border:1px solid var(--line);text-align:start;padding:13px;min-height:60px;display:flex;align-items:center;gap:10px;font-size:14px}
+nav#navigation button.active{background:#065d49;color:#fff;border-color:#065d49;box-shadow:0 5px 12px #064e3b19}
+.nav-icon{font-size:20px;width:23px;flex:none;text-align:center;font-weight:400}
+#subNavigation{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:0}
+#subNavigation button{font-size:13px;background:#e9f0ec;color:#36584d;border:1px solid var(--line);padding:8px 12px}
+#subNavigation button.active{background:#d4ede1;color:#075b44;border-color:#85bfaa}
+main{max-width:none;margin:0}
+.card{margin:0 0 16px;border:1px solid var(--line);border-radius:17px;padding:20px;background:#fff;box-shadow:0 3px 12px #1a503408}
+.card h3{font-size:20px;letter-spacing:-.25px;margin:0 0 14px}
+#entryPage,#recordsPage,#reportPage,#membersPage{max-width:920px;margin-inline:auto}
+#dashboardPage{background:none;border:none;padding:0;box-shadow:none}
+.dashboard-welcome{background:#075d49;color:#fff;padding:22px;border-radius:18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:end;gap:16px}
+.dashboard-welcome h2{font-size:26px;line-height:1.2;margin:0 0 6px}
+.dashboard-welcome p{font-size:13px;margin:0;color:#c7e7d9}
+.dashboard-welcome .dashdate{font-size:12px;color:#d7ecdf;text-align:end}
+.summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.summary .card{padding:16px;border-radius:13px;box-shadow:none;color:#566f65;font-size:13px;font-weight:600}
+.total{font-size:23px;line-height:1.25;margin-top:4px;color:#08684e;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.red{color:#b54747}
+.item{padding:14px 0;border-color:#e7efea}
+.item .actions button{padding:7px 12px;font-size:13px}
+.cash-total{background:#e7f2eb;color:#154f3d;border:1px solid #d5e7de;padding:13px;border-radius:12px}
+.small{font-size:12px;color:#62776e}
+.full{min-height:48px}
+#entryMessage:not(:empty),#recordNotice:not(:empty),#memberNotice:not(:empty){background:#edf6ef;padding:10px;border-radius:8px;font-size:14px}
+#amount,#openingCash{font-size:19px;font-weight:650}
+#reportRange{margin:10px 0}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#reportResult .card{padding:13px;border-radius:12px}
+.quick-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.quick-links button{background:#fff;color:#0b6248;border:1px solid #d9e6dd;font-size:13px}
+.members-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.members-row button{font-size:12px;padding:8px 12px;flex:none}
+.members-row .small{overflow-wrap:anywhere}
+@media(max-width:720px){header{padding:15px 13px;gap:7px}header h2{font-size:16px}.brand-logo{width:38px;height:38px}#loginBox{margin:30px 13px;padding:23px}#app{padding:12px}nav#navigation{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}nav#navigation button{min-height:49px;padding:9px;font-size:13px;gap:7px}.nav-icon{font-size:18px;width:19px}.card{padding:15px}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.summary .card{padding:13px}.total{font-size:20px}.dashboard-welcome{padding:16px}.dashboard-welcome h2{font-size:22px}.appbar{margin-bottom:10px}.dashboard-welcome .dashdate{max-width:100px}.filters{gap:7px}.toolbar button{padding:8px 9px}.arabic{font-size:clamp(24px,7vw,40px)}}
+@media print{header,.appbar,nav,#reportPage .report-actions,#reportPage label,#reportPage select,#reportPage input,#reportPage .actions{display:none!important}body,#app{background:white;padding:0}#reportPage{border:none;box-shadow:none;max-width:none}.card,.item{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#166534">
 </head>
 <body>
+<noscript><div style="padding:16px;background:#fff0d0;color:#6a3d0a">Please enable JavaScript to use Bismillah General Store.</div><style>#splash{display:none!important}</style></noscript>
+<div id="splash" role="status" aria-label="Bismillahir Rahmanir Raheem">
+<div><div class="splash-logo">BG</div><div class="arabic" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div><p class="splash-sub">Bismillahir Rahmanir Raheem</p><div class="splash-name">BISMILLAH GENERAL STORE</div><div class="loading-track"></div></div>
+</div>
 <header>
-<h2>Bismillah General Store</h2><div id="userEmail"></div><div id="roleBadge" class="role hidden"></div>
+<div class="brand"><div class="brand-logo" aria-hidden="true">BG</div><div><h2>Bismillah General Store</h2><div id="userEmail"></div><div id="roleBadge" class="role hidden"></div></div></div>
 <div class="lang"><button id="englishButton" onclick="changeLanguage('en')">English</button><button id="urduButton" onclick="changeLanguage('ur')">اردو</button></div>
 </header>
 <div id="loginBox" class="card">
-<h3 data-t="loginTitle"></h3><label for="email" data-t="email"></label><input id="email" type="email" autocomplete="username">
-<label for="password" data-t="password"></label><input id="password" type="password" autocomplete="current-password">
-<button id="loginBtn" class="full" onclick="login()" data-t="login"></button><p id="loginMessage" class="message" role="status"></p>
+<h3 data-t="loginTitle">Store Login</h3><p class="login-intro" data-t="loginIntro">Sign in with your store account to access shared records.</p><form id="loginForm"><label for="email" data-t="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+<label for="password" data-t="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="loginBtn" class="full" type="submit" data-t="login">Login</button></form><button id="resetBtn" class="full" type="button" onclick="resetPassword()" data-t="forgot">Forgot password?</button><p id="loginMessage" class="message" role="status"></p>
 </div>
 <div id="app" class="hidden">
-<div id="status" class="status" role="status"></div>
-<div style="text-align:end;padding:10px"><button onclick="logout()" data-t="logout"></button></div>
-<nav id="navigation">
-<button data-tab="sale" onclick="showTab('sale')" data-t="sale"></button>
-<button data-tab="cash" onclick="showTab('cash')" data-t="cash"></button>
-<button data-tab="credit" onclick="showTab('credit')" data-t="credit"></button>
-<button data-tab="expense" onclick="showTab('expense')" data-t="expense"></button>
-<button data-tab="stock_item" onclick="showTab('stock_item')" data-t="stock_item"></button>
-<button data-tab="credit_payment" onclick="showTab('credit_payment')" data-t="credit_payment"></button>
-<button data-tab="purchase" onclick="showTab('purchase')" data-t="purchase"></button>
-<button data-tab="closing" onclick="showTab('closing')" data-t="closing"></button>
-<button data-tab="cash_count" onclick="showTab('cash_count')" data-t="cash_count"></button>
-<button data-tab="visit" onclick="showTab('visit')" data-t="visit"></button>
-<button data-tab="records" onclick="showTab('records')" data-t="records"></button>
-<button data-tab="report" onclick="showTab('report')" data-t="report"></button>
-</nav>
+<div class="appbar"><div id="status" class="status" role="status"></div><div class="toolbar"><button id="membersButton" class="hidden" onclick="showTab('members')" data-t="manageUsers"></button><button id="installButton" onclick="installApp()" data-t="install"></button><button onclick="logout()" data-t="logout"></button></div></div>
+<nav id="navigation" aria-label="Main navigation"></nav>
+<nav id="subNavigation" aria-label="Section navigation"></nav>
 <main>
+<section id="dashboardPage" class="hidden">
+<div class="dashboard-welcome"><div><h2 data-t="dashboard"></h2><p data-t="dailyOverview"></p></div><div class="dashdate" id="dashboardDate"></div></div>
+<div class="summary" id="dashboardSummary"></div>
+<div class="card" style="margin-top:14px"><h3 data-t="quickEntry"></h3><div class="quick-links">
+<button onclick="showTab('sale')" data-t="sale"></button><button onclick="showTab('credit')" data-t="credit"></button><button onclick="showTab('credit_payment')" data-t="credit_payment"></button><button onclick="showTab('expense')" data-t="expense"></button><button onclick="showTab('purchase')" data-t="purchase"></button><button onclick="showTab('closing')" data-t="closing"></button>
+</div><h3 data-t="recentEntries"></h3><div id="dashboardRecent"></div></div>
+</section>
+<section id="membersPage" class="card hidden">
+<h3 data-t="manageUsers"></h3><p class="small" data-t="membersHelp"></p>
+<form id="membersForm"><label for="memberEmail" data-t="email"></label><input id="memberEmail" type="email" placeholder="name@example.com" required><button class="full" type="submit" data-t="allowUser"></button></form>
+<p id="memberNotice" role="status"></p><div id="membersList"></div>
+</section>
 <section id="entryPage" class="card">
 <h3 id="entryTitle"></h3>
 <div id="editingBanner" class="editing hidden" data-t="editing"></div>
@@ -93,12 +176,18 @@ nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}nav bu
 <p class="small" id="recordCount"></p><div id="recordNotice" class="message" role="status"></div><div id="recordList"></div>
 </section>
 <section id="reportPage" class="card hidden">
-<h3 data-t="dailyReport"></h3><label for="reportDate" data-t="selectDate"></label><input type="date" id="reportDate" onchange="renderReport()">
-<button onclick="renderReport()" style="margin:10px 0" data-t="viewReport"></button><div id="reportResult"></div>
-<h3 style="margin-top:20px" data-t="dayEntries"></h3><div id="reportList"></div>
+<h3 data-t="report"></h3><label for="reportMode" data-t="reportPeriod"></label><select id="reportMode" onchange="changeReportMode()"><option value="day" data-t="dailyReport"></option><option value="month" data-t="monthlyReport"></option><option value="range" data-t="customRange"></option></select>
+<div id="reportDay"><label for="reportDate" data-t="selectDate"></label><input type="date" id="reportDate" onchange="renderReport()"></div>
+<div id="reportMonthBox" class="hidden"><label for="reportMonth" data-t="selectMonth"></label><input type="month" id="reportMonth" onchange="renderReport()"></div>
+<div id="reportRange" class="filters hidden"><div><label for="reportStart" data-t="startDate"></label><input type="date" id="reportStart" onchange="renderReport()"></div><div><label for="reportEnd" data-t="endDate"></label><input type="date" id="reportEnd" onchange="renderReport()"></div></div>
+<div class="report-actions"><button onclick="renderReport()" data-t="viewReport"></button><button class="secondary" onclick="exportReport()" data-t="exportCSV"></button><button class="secondary" onclick="window.print()" data-t="printReport"></button></div><div id="reportResult" style="margin-top:16px"></div>
+<h3 style="margin-top:20px" data-t="reportEntries"></h3><div id="reportList"></div>
 </section>
 </main>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 "use strict";
 // Existing Firebase project and record path are unchanged.
@@ -112,47 +201,63 @@ const firebaseConfig = {
 };
 const OWNER_EMAIL = "syedbuturabrazanaqvi@gmail.com";
 const STORE_EMAILS = [OWNER_EMAIL,"najafr254@gmail.com","sibtainr254@gmail.com","bismillahgeneralstore110@gmail.com"];
+let firebaseReady=typeof firebase!=="undefined";
+if(!firebaseReady){document.getElementById("loginMessage").textContent="Firebase could not load. Check the internet connection and reload.";document.getElementById("loginBtn").disabled=true;document.getElementById("resetBtn").disabled=true;setTimeout(()=>document.getElementById("splash").hidden=true,3000);throw new Error("Firebase unavailable");}
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
-const recordsRef=db.collection("stores").doc("bismillah-general-store").collection("records");
+const storeRef=db.collection("stores").doc("bismillah-general-store");
+const recordsRef=storeRef.collection("records"),membersRef=storeRef.collection("members");
 const $=id=>document.getElementById(id);
 const types=["sale","cash","credit","credit_payment","expense","purchase","closing","cash_count","stock_item"];
 const cashNotes=[5000,1000,500,100,75,50,20,10],cashCoins=[50,20,10,5,2,1];
 const labels={
- store:["Store Accounting","دکان کا حساب کتاب"], loginTitle:["Store Login","دکان لاگ اِن"],email:["Email","ای میل"],password:["Password","پاس ورڈ"],login:["Login","لاگ اِن کریں"],logout:["Logout","لاگ آؤٹ"],
+ store:["Store Accounting","دکان کا حساب کتاب"], loginTitle:["Store Login","دکان لاگ اِن"],forgot:["Forgot password?","پاس ورڈ بھول گئے؟"],resetSent:["If the account exists, a password reset email has been sent. Check your inbox and spam folder.","اگر اکاؤنٹ موجود ہے تو پاس ورڈ تبدیل کرنے کی ای میل بھیج دی گئی ہے۔ ان باکس اور سپیم چیک کریں۔"],resetFail:["Could not send reset email. Check the email and try again.","ای میل نہیں بھیجی جا سکی۔ دوبارہ کوشش کریں۔"],email:["Email","ای میل"],password:["Password","پاس ورڈ"],login:["Login","لاگ اِن کریں"],logout:["Logout","لاگ آؤٹ"],
  admin:["Owner / Admin","مالک / ایڈمن"],staff:["Staff — Add only","اسٹاف — صرف نئی انٹری"],sale:["Daily Sales","روزانہ سیل"],cash:["Cash Received","کیش وصولی"],credit:["Credit","ادھار"],expense:["Expenses","اخراجات"],purchase:["Purchases","خریداری"],closing:["Closing","کلوزنگ"],cash_count:["Cash Counting","نوٹ اور سکے گنیں"],records:["All Entries","تمام انٹریاں"],report:["Report","رپورٹ"],
  date:["Date","تاریخ"],amount:["Amount (PKR)","رقم (روپے)"],name:["Name or Description","نام یا تفصیل"],customer:["Customer Name","گاہک کا نام"],supplier:["Supplier Name","سپلائر کا نام"],closingDetail:["Closing Details","کلوزنگ کی تفصیل"],
  save:["Save Entry","انٹری محفوظ کریں"],saveChanges:["Save Changes","تبدیلی محفوظ کریں"],edit:["Edit","ایڈٹ"],remove:["Delete","ڈیلیٹ"],cancel:["Cancel Edit","تبدیلی منسوخ کریں"],editing:["Editing an existing record","پرانی انٹری میں تبدیلی"],selectDate:["Select Date","تاریخ منتخب کریں"],category:["Category","قسم"],allTypes:["All types","تمام اقسام"],allDates:["All dates","تمام تاریخیں"],viewRecords:["View Records","ریکارڈ دیکھیں"],dailyReport:["Daily Report","روزانہ رپورٹ"],viewReport:["View Report","رپورٹ دیکھیں"],dayEntries:["Entries for selected date","منتخب تاریخ کی انٹریاں"],notes:["Notes","نوٹ"],coins:["Coins","سکے"],notesTotal:["Notes Total","نوٹوں کی رقم"],coinsTotal:["Coins Total","سکوں کی رقم"],grandTotal:["Grand Total","کل رقم"],reset:["Reset quantities","گنتی صفر کریں"],legacyDraft:["Unsynced cash counting from this device. Review and save once to sync it.","اس موبائل کی پرانی گنتی موجود ہے۔ چیک کرکے ایک بار محفوظ کریں تاکہ آن لائن ریکارڈ بن جائے۔"],
  loading:["Loading data…","ڈیٹا لوڈ ہو رہا ہے…"],connected:["Online data connected","آن لائن ڈیٹا منسلک ہے"],entries:["entries","انٹریاں"],noData:["Data is not available yet.","ڈیٹا ابھی دستیاب نہیں۔"],empty:["No matching entries.","کوئی انٹری نہیں ملی۔"],loginMissing:["Enter email and password.","ای میل اور پاس ورڈ درج کریں۔"],logging:["Logging in…","لاگ اِن ہو رہا ہے…"],loginFail:["Login failed. Check your email and password.","لاگ اِن نہیں ہوا۔ ای میل اور پاس ورڈ چیک کریں۔"],notAllowed:["This account is not authorized for this store.","اس اکاؤنٹ کو دکان تک اجازت نہیں ہے۔"],signIn:["Please log in first.","پہلے لاگ اِن کریں۔"],adminOnly:["Only the owner can edit or delete existing entries.","صرف مالک پرانی انٹری ایڈٹ یا ڈیلیٹ کر سکتا ہے۔"],invalid:["Enter a valid date and positive amount.","درست تاریخ اور رقم درج کریں۔"],invalidCount:["Enter a valid date and whole non-negative quantities.","درست تاریخ اور نوٹ سکوں کی مکمل گنتی درج کریں۔"],customerRequired:["Enter customer name.","گاہک کا نام درج کریں۔"],saving:["Saving…","محفوظ ہو رہا ہے…"],saved:["Entry saved successfully.","انٹری محفوظ ہو گئی۔"],updated:["Entry updated successfully.","انٹری درست ہو گئی۔"],deleted:["Entry deleted successfully.","انٹری ڈیلیٹ ہو گئی۔"],saveError:["Could not save entry","انٹری محفوظ نہیں ہوئی"],deleteError:["Could not delete entry","انٹری ڈیلیٹ نہیں ہوئی"],loadError:["Could not load records","ڈیٹا لوڈ نہیں ہوا"],confirmDelete:["Permanently delete this entry?","کیا یہ انٹری ہمیشہ کے لیے ڈیلیٹ کر دیں؟"],missing:["This entry is no longer available.","یہ انٹری اب موجود نہیں ہے۔"],balance:["Cash received minus expenses and purchases","کیش وصولی مائنس اخراجات اور خریداری"],reportHint:["Enter sales and cash received separately. Closing and cash counting are records only; this is not a full profit report.","سیل اور کیش وصولی الگ درج کریں۔ کلوزنگ اور نوٹ سکوں کی گنتی صرف حساب کا ریکارڈ ہیں۔ یہ منافع کی مکمل رپورٹ نہیں ہے۔"],lastEdit:["Last edited by","آخری تبدیلی"],addedBy:["Added by","انٹری کرنے والا"],recordChanged:["Entry changed; reopen it before editing.","انٹری بدل چکی ہے؛ اسے دوبارہ کھولیں۔"],savedCounts:["Saved quantities","محفوظ گنتی"],confirmReset:["Reset the current draft quantities? Saved records will not be deleted.","موجودہ گنتی صفر کریں؟ محفوظ ریکارڈ ڈیلیٹ نہیں ہوگا۔"]
 };
 Object.assign(labels,{
-stock_item:["Inventory / Stock","اسٹاک / انوینٹری"],credit_payment:["Udhar Payment","ادھار کی وصولی"],product:["Stock item (optional)","اسٹاک کا سامان (اختیاری)"],noProduct:["No stock link / total only","اسٹاک کے بغیر / صرف کل رقم"],quantity:["Quantity","مقدار"],unitPrice:["Unit price (PKR)","فی یونٹ قیمت"],phone:["Customer phone (optional)","گاہک کا فون (اختیاری)"],existingCustomer:["Choose existing customer","پرانا گاہک منتخب کریں"],newCustomer:["Enter customer manually","گاہک کا نام لکھیں"],initialQty:["Opening stock quantity","ابتدائی اسٹاک"],salePrice:["Selling price per unit","فی یونٹ فروخت قیمت"],lowLimit:["Low-stock alert level","کم اسٹاک کی حد"],stockHelp:["Enter item name and purchase cost per unit. Use the same unit (piece, kg, packet) each time.","سامان کا نام اور فی یونٹ خرید قیمت لکھیں۔ ہر بار ایک ہی یونٹ استعمال کریں۔"],openingCash:["Opening cash (PKR)","ابتدائی کیش (روپے)"],useCount:["Use latest notes & coins count","نوٹ اور سکوں کی آخری گنتی استعمال کریں"],saleMode:["Cash handling","کیش کا حساب"],cashSale:["Cash sale — add to cash automatically","نقد سیل — کیش میں خود شامل کریں"],separateCash:["Sales total only — cash entered separately","صرف سیل — کیش الگ درج کریں"],stockCost:["Purchase cost per unit (PKR)","فی یونٹ خرید قیمت"],actualCash:["Actual closing cash (PKR)","اصل کلوزنگ کیش (روپے)"],itemName:["Item name / unit","سامان کا نام / یونٹ"],stockValue:["Stock value at cost","خرید قیمت پر اسٹاک کی مالیت"],lowStock:["Low stock","کم اسٹاک"],available:["Available stock","موجودہ اسٹاک"],creditBalance:["Customer balances and history","گاہک کے بقایا جات اور تاریخ"],remaining:["Remaining udhar","بقایا ادھار"],search:["Search by name","نام سے تلاش"],expectedCash:["Expected closing cash","متوقع کلوزنگ کیش"],difference:["Cash difference","کیش میں فرق"],countMissing:["No cash count saved for this date.","اس تاریخ کی گنتی محفوظ نہیں ہے۔"],invalidDetails:["Check quantity, price, closing cash or phone.","مقدار، قیمت، کلوزنگ یا فون چیک کریں۔"],stockInsufficient:["Not enough stock for this entry.","اس انٹری کے لیے اسٹاک کم ہے۔"],stockOwner:["Only the owner can add or edit stock items.","صرف مالک سامان شامل یا تبدیل کر سکتا ہے۔"],stockInUse:["This item has linked records. Delete or unlink those records first.","اس سامان کی انٹریاں موجود ہیں، پہلے ان کا لنک ہٹائیں۔"],overPayment:["Payment exceeds the outstanding balance.","وصولی بقایا ادھار سے زیادہ ہے۔"],reportHint:["Cash sales with automatic cash, manual cash receipts and udhar payments are counted once. Purchases and expenses are treated as cash paid. Legacy sales need separate cash receipts. Stock-linked entries update quantities.","نقد سیل، الگ کیش وصولی اور ادھار وصولی ایک بار شمار ہوتی ہے۔ خریداری اور اخراجات نقد ادا تصور کیے جاتے ہیں۔ پرانی سیل کا کیش الگ درج کریں۔"],balance:["Cash movement (excluding opening cash)","کیش میں تبدیلی (ابتدائی کیش کے بغیر)"],totalSales:["Sales including credit","نقد اور ادھار سمیت سیل"],visit:["Visits","وزٹ"],visitor:["Visitor / visit details","وزٹ کی تفصیل"]
+stock_item:["Inventory / Stock","اسٹاک / انوینٹری"],credit_payment:["Udhar Payment","ادھار کی وصولی"],product:["Stock item (optional)","اسٹاک کا سامان (اختیاری)"],noProduct:["No stock link / total only","اسٹاک کے بغیر / صرف کل رقم"],quantity:["Quantity","مقدار"],unitPrice:["Unit price (PKR)","فی یونٹ قیمت"],phone:["Customer phone (optional)","گاہک کا فون (اختیاری)"],existingCustomer:["Choose existing customer","پرانا گاہک منتخب کریں"],newCustomer:["Enter customer manually","گاہک کا نام لکھیں"],initialQty:["Opening stock quantity","ابتدائی اسٹاک"],salePrice:["Selling price per unit","فی یونٹ فروخت قیمت"],lowLimit:["Low-stock alert level","کم اسٹاک کی حد"],stockHelp:["Enter item name and purchase cost per unit. Use the same unit (piece, kg, packet) each time.","سامان کا نام اور فی یونٹ خرید قیمت لکھیں۔ ہر بار ایک ہی یونٹ استعمال کریں۔"],openingCash:["Opening cash (PKR)","ابتدائی کیش (روپے)"],useCount:["Use latest notes & coins count","نوٹ اور سکوں کی آخری گنتی استعمال کریں"],saleMode:["Cash handling","کیش کا حساب"],cashSale:["Cash sale — add to cash automatically","نقد سیل — کیش میں خود شامل کریں"],separateCash:["Sales total only — cash entered separately","صرف سیل — کیش الگ درج کریں"],stockCost:["Purchase cost per unit (PKR)","فی یونٹ خرید قیمت"],actualCash:["Actual closing cash (PKR)","اصل کلوزنگ کیش (روپے)"],itemName:["Item name / unit","سامان کا نام / یونٹ"],stockValue:["Stock value at cost","خرید قیمت پر اسٹاک کی مالیت"],lowStock:["Low stock","کم اسٹاک"],available:["Available stock","موجودہ اسٹاک"],creditBalance:["Customer balances and history","گاہک کے بقایا جات اور تاریخ"],remaining:["Remaining udhar","بقایا ادھار"],search:["Search by name","نام سے تلاش"],expectedCash:["Expected closing cash","متوقع کلوزنگ کیش"],difference:["Cash difference","کیش میں فرق"],countMissing:["No cash count saved for this date.","اس تاریخ کی گنتی محفوظ نہیں ہے۔"],invalidDetails:["Check quantity, price, closing cash or phone.","مقدار، قیمت، کلوزنگ یا فون چیک کریں۔"],stockInsufficient:["Not enough stock for this entry.","اس انٹری کے لیے اسٹاک کم ہے۔"],stockOwner:["Only the owner can add or edit stock items.","صرف مالک سامان شامل یا تبدیل کر سکتا ہے۔"],stockInUse:["This item has linked records. Delete or unlink those records first.","اس سامان کی انٹریاں موجود ہیں، پہلے ان کا لنک ہٹائیں۔"],overPayment:["Payment exceeds the outstanding balance.","وصولی بقایا ادھار سے زیادہ ہے۔"],reportHint:["Cash sales in automatic mode, separate cash receipts and udhar recovery are counted once. All purchases and expenses are treated as cash paid; credit entries are separate credit sales. Legacy sales need separate cash receipts. Cash movement is not profit. Closing and cash count show the latest entry in the period.","نقد سیل، الگ کیش وصولی اور ادھار وصولی ایک بار شمار ہوتی ہے۔ خریداری اور اخراجات نقد ادا تصور ہوتے ہیں؛ ادھار الگ سیل ہے۔ پرانی سیل کا کیش الگ درج کریں۔ کیش کی تبدیلی منافع نہیں ہے۔ کلوزنگ اور گنتی میں مدت کی آخری انٹری ہے۔"],balance:["Cash movement (excluding opening cash)","کیش میں تبدیلی (ابتدائی کیش کے بغیر)"],totalSales:["Sales including credit","نقد اور ادھار سمیت سیل"],visit:["Visits","وزٹ"],visitor:["Visitor / visit details","وزٹ کی تفصیل"]
 });
 types.push("visit");
+Object.assign(labels,{
+ dashboard:["Dashboard","ڈیش بورڈ"],dailyOverview:["Today's store overview","آج کی دکان کا خلاصہ"],quickEntry:["Quick entry","فوری انٹری"],recentEntries:["Recent entries","حالیہ انٹریاں"],salesGroup:["Sales & Cash","سیل اور کیش"],creditGroup:["Credit Ledger","ادھار کا حساب"],expenseGroup:["Expenses & Visits","اخراجات اور وزٹ"],stockGroup:["Purchases & Stock","خریداری اور اسٹاک"],closingGroup:["Cash Closing","کیش کلوزنگ"],reportPeriod:["Report period","رپورٹ کی مدت"],monthlyReport:["Monthly report","ماہانہ رپورٹ"],customRange:["Custom date range","اپنی تاریخوں کا انتخاب"],selectMonth:["Select month","مہینہ منتخب کریں"],startDate:["From","شروع کی تاریخ"],endDate:["To","آخری تاریخ"],reportEntries:["Entries in selected period","منتخب مدت کی انٹریاں"],exportCSV:["Export CSV","CSV ڈاؤن لوڈ"],printReport:["Print / PDF","پرنٹ / پی ڈی ایف"],badRange:["Choose a valid date range.","درست تاریخیں منتخب کریں۔"],outstanding:["Outstanding credit","کل بقایا ادھار"],lastClosing:["Latest closing cash","آخری کلوزنگ کیش"],manageUsers:["Manage access","صارفین کی اجازت"],membersHelp:["First create the person's Email/Password account in Firebase Authentication. Then allow their email here. Staff can add entries; only the owner can edit, delete or add stock items.","پہلے Firebase Authentication میں اکاؤنٹ بنائیں، پھر یہاں ای میل کی اجازت دیں۔ اسٹاف انٹری کر سکتا ہے؛ صرف مالک ایڈٹ، ڈیلیٹ یا اسٹاک آئٹم شامل کر سکتا ہے۔"],allowUser:["Allow staff email","اسٹاف کو اجازت دیں"],allowed:["Allowed","اجازت ہے"],blocked:["Blocked","بند"],blockUser:["Block","بند کریں"],enableUser:["Allow","اجازت دیں"],ownerPermanent:["Owner (permanent)","مالک (مستقل)"],accessSaved:["Access updated. The user still needs a Firebase Authentication account.","اجازت تبدیل ہو گئی۔ Firebase Authentication اکاؤنٹ ضروری ہے۔"],accessError:["Could not update access","اجازت تبدیل نہیں ہوئی"],userConfirm:["Change access for this email?","اس ای میل کی اجازت تبدیل کریں؟"],install:["Install app","ایپ انسٹال کریں"],installHelp:["Open this site in Chrome or Safari and choose Add to Home screen / Install app. If the option is unavailable, open the hosted HTTPS link.","Chrome یا Safari میں سائٹ کھولیں اور Add to Home screen / Install app منتخب کریں۔ اگر دستیاب نہ ہو تو HTTPS لنک کھولیں۔"],loginIntro:["Sign in with your store account to access shared records.","مشترکہ ریکارڈ دیکھنے کے لیے اپنے دکان کے اکاؤنٹ سے لاگ اِن کریں۔"],checkingAccess:["Checking access…","اجازت چیک ہو رہی ہے…"],offline:["Offline or syncing — reconnect before saving","آف لائن یا سنک جاری ہے — محفوظ کرنے سے پہلے انٹرنیٹ جوڑیں"],connected:["Live sync •","لائیو سنک •"]
+});
+const groups=[
+ {name:"dashboard",icon:"⌂",tabs:["dashboard"]},
+ {name:"salesGroup",icon:"↗",tabs:["sale","cash"]},
+ {name:"creditGroup",icon:"◉",tabs:["credit","credit_payment"]},
+ {name:"expenseGroup",icon:"↘",tabs:["expense","visit"]},
+ {name:"stockGroup",icon:"▣",tabs:["purchase","stock_item"]},
+ {name:"closingGroup",icon:"▤",tabs:["closing","cash_count"]},
+ {name:"records",icon:"☷",tabs:["records"]},
+ {name:"report",icon:"▥",tabs:["report"]}
+];
 let language=localStorage.getItem("storeLanguage")==="ur"?"ur":"en";
-let currentTab="sale",allRecords=[],unsubscribe=null,dataLoaded=false,editing=null,busy=false,activeUser=null,legacyDraftLoaded=false;
+let currentTab="dashboard",allRecords=[],unsubscribe=null,dataLoaded=false,editing=null,busy=false,activeUser=null,legacyDraftLoaded=false,accessAllowed=false,accessUnsub=null,membersUnsub=null,memberDocs=[],authGeneration=0,serverSynced=false;
 const t=key=>labels[key]?.[language==="ur"?1:0]||key;
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function accountEmail(user){return user?.email||""}
-function isMember(user=auth.currentUser){return !!user&&STORE_EMAILS.includes(accountEmail(user))}
+function isMember(user=auth.currentUser){return !!user && (accountEmail(user)===OWNER_EMAIL || (activeUser?.uid===user.uid&&accessAllowed))}
 function isOwner(user=auth.currentUser){return !!user&&accountEmail(user)===OWNER_EMAIL}
 function money(n){return Number(n||0).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function text(el,value){el.textContent=String(value??"")}
 function node(tag,value,cls){const e=document.createElement(tag);if(value!=null)text(e,value);if(cls)e.className=cls;return e}
 function setMsg(id,key,detail=""){const e=$(id);e.dataset.msg=key||"";e.dataset.detail=detail;text(e,key?t(key)+(detail?": "+detail:""):"")}
 function refreshMessages(){["loginMessage","entryMessage","recordNotice"].forEach(id=>{const e=$(id);if(e.dataset.msg)setMsg(id,e.dataset.msg,e.dataset.detail)})}
-function setStatus(){text($("status"),dataLoaded?t("connected")+" — "+allRecords.length+" "+t("entries"):t("loading"))}
+function setStatus(){const synced=serverSynced&&navigator.onLine; text($("status"),dataLoaded?(synced?t("connected")+" "+allRecords.length+" "+t("entries"):t("offline")):t("loading"));$("status").classList.toggle("offline",!synced)}
 function changeLanguage(lang){
  language=lang==="ur"?"ur":"en";localStorage.setItem("storeLanguage",language);
  document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
  document.querySelectorAll("[data-t]").forEach(e=>text(e,t(e.dataset.t)));
  $("englishButton").classList.toggle("active",language==="en");$("urduButton").classList.toggle("active",language==="ur");
- updateHeader();updateForm();updateFilters();refreshMessages();setStatus();renderAll();
+ updateHeader();renderNavigation();updateForm();updateFilters();refreshMessages();setStatus();renderAll();renderMembers();
 }
 function updateHeader(){
  text($("userEmail"),activeUser?accountEmail(activeUser):t("store"));
  $("roleBadge").classList.toggle("hidden",!activeUser);
- if(activeUser)text($("roleBadge"),t(isOwner(activeUser)?"admin":"staff"));
+ if(activeUser)text($("roleBadge"),t(isOwner(activeUser)?"admin":"staff"));$("membersButton").classList.toggle("hidden",!activeUser||!isOwner(activeUser));
 }
 function updateFilters(){
  const selected=$("filterType").value;
@@ -258,48 +363,107 @@ function updateForm(){
  $("cashFields").classList.toggle("hidden",currentTab!=="cash_count");
  $("ordinaryFields").classList.toggle("hidden",currentTab==="cash_count");
  $("sectionRecords").classList.toggle("hidden",!!editing);
- $("saveBtn").disabled=busy||!activeUser||!dataLoaded||(stock&&!isOwner());
+ $("saveBtn").disabled=busy||!activeUser||!dataLoaded||!serverSynced||!navigator.onLine||(stock&&!isOwner());
 }
 async function login(){
  const mail=$("email").value.trim().toLowerCase(),pass=$("password").value;
  if(!mail||!pass){setMsg("loginMessage","loginMissing");return}
- if(!STORE_EMAILS.includes(mail)){setMsg("loginMessage","notAllowed");return}
  $("loginBtn").disabled=true;setMsg("loginMessage","logging");
- try {await auth.signInWithEmailAndPassword(mail,pass);$("password").value="";setMsg("loginMessage","")}
+ try {await auth.signInWithEmailAndPassword(mail,pass);$("password").value=""}
  catch(e){setMsg("loginMessage","loginFail",e.code||"")}
  finally{$("loginBtn").disabled=false}
 }
+async function resetPassword(){
+ const mail=$("email").value.trim().toLowerCase();
+ if(!mail){setMsg("loginMessage","resetFail");return}
+ $("resetBtn").disabled=true;
+ try{await auth.sendPasswordResetEmail(mail);setMsg("loginMessage","resetSent")}
+ catch(e){setMsg("loginMessage","resetFail")}
+ finally{$("resetBtn").disabled=false}
+}
 async function logout(){if(busy)return;await auth.signOut()}
-auth.onAuthStateChanged(user=>{
- if(unsubscribe){unsubscribe();unsubscribe=null}
- allRecords=[];dataLoaded=false;activeUser=null;editing=null;busy=false;
- $("entryName").value="";$("amount").value="";clearCash();clearDetails();setMsg("entryMessage","");setMsg("recordNotice","");
- $("recordList").replaceChildren();$("sectionList").replaceChildren();$("reportList").replaceChildren();$("reportResult").replaceChildren();
- $("app").classList.add("hidden");$("loginBox").classList.remove("hidden");
- updateHeader();updateForm();
- if(!user)return;
- if(!isMember(user)){setMsg("loginMessage","notAllowed");auth.signOut();return}
- activeUser=user;$("app").classList.remove("hidden");$("loginBox").classList.add("hidden");
- updateHeader();showTab("sale",true);setStatus();
- unsubscribe=recordsRef.orderBy("createdAt","desc").onSnapshot(snapshot=>{
-  if(auth.currentUser?.uid!==user.uid)return;
-  allRecords=snapshot.docs.map(doc=>({...doc.data(),id:doc.id}));
-  dataLoaded=true;setStatus();updateForm();renderAll();
+function stopListeners(){
+ for(const stop of [unsubscribe,accessUnsub,membersUnsub])if(stop)stop();
+ unsubscribe=accessUnsub=membersUnsub=null;
+}
+function enterStore(user){
+ if(activeUser?.uid===user.uid)return;
+ accessAllowed=true;activeUser=user;
+ $("app").classList.remove("hidden");$("loginBox").classList.add("hidden");setMsg("loginMessage","");
+ updateHeader();showTab("dashboard",true);setStatus();
+ // Listen to the existing collection without excluding legacy documents missing createdAt.
+ unsubscribe=recordsRef.onSnapshot({includeMetadataChanges:true},snapshot=>{
+  if(auth.currentUser?.uid!==user.uid||!accessAllowed)return;
+  allRecords=snapshot.docs.map(doc=>({...doc.data(),id:doc.id})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)||(b.date||"").localeCompare(a.date||""));
+  dataLoaded=true;serverSynced=!snapshot.metadata.fromCache;setStatus();updateForm();renderAll();
  },error=>{
   if(auth.currentUser?.uid!==user.uid)return;
-  dataLoaded=false;allRecords=[];text($("status"),t("loadError")+": "+error.message);updateForm();renderAll();
+  dataLoaded=false;serverSynced=false;allRecords=[];text($("status"),t("loadError")+": "+error.code);updateForm();renderAll();
+ });
+ if(isOwner(user))membersUnsub=membersRef.onSnapshot(snap=>{
+  memberDocs=snap.docs.map(d=>({email:d.id,...d.data()}));renderMembers();
+ },e=>setMsg("memberNotice","accessError",e.code||""));
+}
+auth.onAuthStateChanged(user=>{
+ const generation=++authGeneration;
+ stopListeners();allRecords=[];memberDocs=[];dataLoaded=false;serverSynced=false;activeUser=null;accessAllowed=false;editing=null;busy=false;
+ $("entryName").value="";$("amount").value="";clearCash();clearDetails();setMsg("entryMessage","");setMsg("recordNotice","");
+ $("recordList").replaceChildren();$("sectionList").replaceChildren();$("reportList").replaceChildren();$("reportResult").replaceChildren();$("dashboardRecent").replaceChildren();$("dashboardSummary").replaceChildren();
+ $("app").classList.add("hidden");$("loginBox").classList.remove("hidden");updateHeader();updateForm();
+ if(!user)return;
+ if(accountEmail(user)===OWNER_EMAIL){enterStore(user);return}
+ const email=accountEmail(user);
+ setMsg("loginMessage","checkingAccess");
+ // Approved original staff continue working until the owner explicitly blocks them.
+ accessUnsub=membersRef.doc(email).onSnapshot({includeMetadataChanges:true},snap=>{
+  if(generation!==authGeneration||auth.currentUser?.uid!==user.uid||snap.metadata.fromCache)return;
+  const allowed=snap.exists?snap.data().active===true:STORE_EMAILS.includes(email);
+  if(allowed){enterStore(user)}else{setMsg("loginMessage","notAllowed");auth.signOut()}
+ },error=>{
+  if(generation!==authGeneration)return;
+  setMsg("loginMessage","loadError",error.code||"");auth.signOut();
  });
 });
+function renderNavigation(){
+ const nav=$("navigation"),sub=$("subNavigation");nav.replaceChildren();sub.replaceChildren();
+ let group=null;
+ for(const g of groups){
+  const b=node("button",null);b.type="button";b.dataset.tab=g.tabs[0];b.append(node("span",g.icon,"nav-icon"),node("span",t(g.name)));
+  const selected=g.tabs.includes(currentTab);b.classList.toggle("active",selected);if(selected){group=g;b.setAttribute("aria-current","page")}
+  b.onclick=()=>showTab(g.tabs[0]);nav.append(b);
+ }
+ if(group&&group.tabs.length>1)for(const tab of group.tabs){
+  const b=node("button",t(tab));b.type="button";b.classList.toggle("active",currentTab===tab);b.onclick=()=>showTab(tab);sub.append(b);
+ }
+ sub.classList.toggle("hidden",!group||group.tabs.length<=1);
+}
 function showTab(tab,force=false){
  if(busy&&!force)return;
- if(![...types,"records","report"].includes(tab))return;
+ if(![...types,"dashboard","records","report","members"].includes(tab)||(tab==="members"&&!isOwner()))return;
  if(editing&&!force&&!confirm(t("cancel")+"?"))return;
- editing=null;currentTab=tab;
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
- $("entryPage").classList.toggle("hidden",!types.includes(tab));$("recordsPage").classList.toggle("hidden",tab!=="records");$("reportPage").classList.toggle("hidden",tab!=="report");
+ editing=null;currentTab=tab;renderNavigation();
+ $("entryPage").classList.toggle("hidden",!types.includes(tab));$("recordsPage").classList.toggle("hidden",tab!=="records");$("reportPage").classList.toggle("hidden",tab!=="report");$("dashboardPage").classList.toggle("hidden",tab!=="dashboard");$("membersPage").classList.toggle("hidden",tab!=="members");
  $("entryDate").value=today();$("entryName").value="";$("amount").value="";clearCash();clearDetails();setMsg("entryMessage","");
  if(tab==="cash_count")loadLegacyDraft();
- updateForm();renderAll();
+ updateForm();renderAll();renderMembers();
+}
+function renderMembers(){
+ const list=$("membersList");list.replaceChildren();if(!activeUser||!isOwner())return;
+ const map=new Map(STORE_EMAILS.map(email=>[email,true]));
+ memberDocs.forEach(m=>map.set(m.email,m.active===true));map.set(OWNER_EMAIL,true);
+ for(const [email,active] of map){
+  const row=node("div",null,"members-row"),info=node("div");
+  info.append(node("strong",email),node("div",email===OWNER_EMAIL?t("ownerPermanent"):t(active?"allowed":"blocked"),"small"));row.append(info);
+  if(email!==OWNER_EMAIL){const b=node("button",t(active?"blockUser":"enableUser"),active?"danger":"");b.onclick=()=>setMember(email,!active);row.append(b)}
+  list.append(row);
+ }
+}
+async function setMember(email,active){
+ if(!isOwner()||email===OWNER_EMAIL)return;
+ if(!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email)||email.length>254){setMsg("memberNotice","invalidDetails");return}
+ if(!confirm(t("userConfirm")+"\n"+email))return;
+ try{await membersRef.doc(email).set({active,updatedBy:OWNER_EMAIL,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});setMsg("memberNotice","accessSaved");$("memberEmail").value=""}
+ catch(e){setMsg("memberNotice","accessError",e.code||e.message)}
 }
 function clearDate(){$("filterDate").value="";renderRecords()}
 function createCashRows(){
@@ -336,7 +500,7 @@ function versionOf(record){return JSON.stringify({type:record.type,date:record.d
 async function saveEntry(){
  if(busy)return;
  const user=auth.currentUser;if(!isMember(user)){setMsg("entryMessage","signIn");return}
- if(!dataLoaded){setMsg("entryMessage","noData");return}
+ if(!dataLoaded||!serverSynced||!navigator.onLine){setMsg("entryMessage","offline");return}
  if((editing||currentTab==="stock_item")&&!isOwner(user)){setMsg("entryMessage","adminOnly");return}
  const date=$("entryDate").value,name=$("entryName").value.trim();
  const cash=currentTab==="cash_count"?calculateCash():null;
@@ -365,7 +529,7 @@ async function saveEntry(){
  }
  if(closing){detail.opening=Number($("openingCash").value);if(!Number.isFinite(detail.opening)||detail.opening<0){setMsg("entryMessage","invalidDetails");return}}
  if(visit&&!name){setMsg("entryMessage","invalidDetails");return}
- if(!validDate(date)||!Number.isFinite(amount)||amount<0||(!cash&&!stock&&!closing&&!visit&&amount<=0)){setMsg("entryMessage","invalid");return}
+ if(!validDate(date)||(!cash&&!visit&&$("amount").value.trim()==="")||!Number.isFinite(amount)||amount<0||(!cash&&!stock&&!closing&&!visit&&amount<=0)){setMsg("entryMessage","invalid");return}
  if(cash&&!cash.valid){setMsg("entryMessage","invalidCount");return}
  if(currentTab==="credit"&&!name){setMsg("entryMessage","customerRequired");return}
  const values={date,name:cash?"":name,amount,details:detail};
@@ -412,7 +576,7 @@ function editRecord(id){
 function cancelEdit(){if(busy)return;editing=null;showTab(currentTab,true)}
 async function deleteRecord(id){
  if(!isOwner()){setMsg("recordNotice","adminOnly");return}
- if(busy)return;
+ if(busy||!serverSynced||!navigator.onLine)return;
  const record=allRecords.find(r=>r.id===id);
  if(!record){setMsg("recordNotice","missing");return}
  if(record.type==="stock_item"&&allRecords.some(r=>r.details?.productId===id)){alert(t("stockInUse"));return}
@@ -452,24 +616,75 @@ function renderRecords(){
  text($("recordCount"),dataLoaded?list.length+" "+t("entries"):"");
  fillList("recordList",list);
 }
+function sumType(rows,type){return rows.filter(r=>r.type===type).reduce((sum,r)=>sum+Number(r.amount||0),0)}
+function cashMovement(rows){return rows.filter(r=>r.type==="sale"&&r.details?.mode==="cash").reduce((sum,r)=>sum+Number(r.amount||0),0)+sumType(rows,"cash")+sumType(rows,"credit_payment")-sumType(rows,"purchase")-sumType(rows,"expense")}
+function metric(container,key,value,red=false){
+ const card=node("div",t(key),"card");card.append(node("div",value===null?"—":"Rs. "+money(value),"total"+(red?" red":"")));container.append(card);
+}
+function renderDashboard(){
+ text($("dashboardDate"),today());
+ const e=$("dashboardSummary");e.replaceChildren();
+ const rows=allRecords.filter(r=>r.date===today());
+ const latest=allRecords.filter(r=>r.type==="closing").sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+ const val=n=>dataLoaded?n:null;
+ metric(e,"totalSales",val(sumType(rows,"sale")+sumType(rows,"credit")));
+ metric(e,"expense",val(sumType(rows,"expense")),true);
+ metric(e,"purchase",val(sumType(rows,"purchase")),true);
+ metric(e,"credit_payment",val(sumType(rows,"credit_payment")));
+ metric(e,"outstanding",val(accounts().reduce((s,a)=>s+Math.max(0,a.balance),0)));
+ metric(e,"lastClosing",dataLoaded&&latest?latest.amount:null);
+ fillList("dashboardRecent",rows.filter(r=>r.type!=="stock_item").slice(0,5));
+}
+function getReportRows(){
+ const mode=$("reportMode").value,day=$("reportDate").value,month=$("reportMonth").value,a=$("reportStart").value,b=$("reportEnd").value;
+ if(mode==="day"&&!validDate(day)||mode==="month"&&!/^\d{4}-\d{2}$/.test(month)||mode==="range"&&(!validDate(a)||!validDate(b)||a>b))return null;
+ return allRecords.filter(r=>typeof r.date==="string"&&(mode==="day"?r.date===day:mode==="month"?r.date.startsWith(month+"-"):r.date>=a&&r.date<=b));
+}
+function changeReportMode(){
+ const mode=$("reportMode").value;
+ $("reportDay").classList.toggle("hidden",mode!=="day");$("reportMonthBox").classList.toggle("hidden",mode!=="month");$("reportRange").classList.toggle("hidden",mode!=="range");
+ renderReport();
+}
 function renderReport(){
- const e=$("reportResult");e.replaceChildren();
- const list=allRecords.filter(r=>r.date===$("reportDate").value);
+ const e=$("reportResult");e.replaceChildren();const list=getReportRows();
+ if(!list){e.append(node("p",t("badRange")));$("reportList").replaceChildren();return}
  fillList("reportList",list);
  if(!dataLoaded){e.append(node("p",t("noData")));return}
- const sum=type=>list.filter(r=>r.type===type).reduce((total,r)=>total+Number(r.amount||0),0);
  const summary=node("div",null,"summary");
- for(const type of types.filter(x=>!["cash_count","stock_item","closing","visit"].includes(x))){const card=node("div",t(type),"card");card.append(node("div",money(sum(type)),"total"+(["expense","purchase"].includes(type)?" red":"")));summary.append(card)}
- const balance=node("div",t("balance"),"card");balance.append(node("div","Rs. "+money(dayCash($("reportDate").value)),"total"));
- const saleTotal=node("div",t("totalSales"),"card");saleTotal.append(node("div","Rs. "+money(sum("sale")+list.filter(r=>r.type==="credit"&&r.details).reduce((s,r)=>s+r.amount,0)),"total"));summary.append(saleTotal);
- for(const type of ["closing","cash_count"]){const last=list.find(r=>r.type===type);const card=node("div",t(type),"card");card.append(node("div",last?"Rs. "+money(last.amount):"—","total"));summary.append(card)}
- e.append(summary,balance,node("p",t("reportHint"),"small"));
+ for(const type of ["sale","cash","credit","credit_payment","expense","purchase"])metric(summary,type,sumType(list,type),["expense","purchase"].includes(type));
+ metric(summary,"totalSales",sumType(list,"sale")+sumType(list,"credit"));
+ metric(summary,"balance",cashMovement(list),cashMovement(list)<0);
+ const ordered=[...list].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ for(const type of ["closing","cash_count"]){const last=ordered.find(r=>r.type===type);metric(summary,type,last?last.amount:null)}
+ e.append(summary,node("p",t("reportHint"),"small"));
+}
+function exportReport(){
+ if(!dataLoaded){alert(t("noData"));return}
+ const rows=getReportRows();if(!rows){alert(t("badRange"));return}
+ function csv(v){let x=String(v??"");if(/^[=+@\-\t\r]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'}
+ const output=[["Date","Type","Description","Amount PKR","Added by","Updated by"],...rows.map(r=>[r.date,t(r.type),r.name,r.amount,r.createdBy,r.updatedBy])].map(r=>r.map(csv).join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\ufeff"+output],{type:"text/csv;charset=utf-8"}));const a=node("a");a.href=url;a.download="Bismillah-report-"+today()+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function renderAll(){
- renderRecords();renderReport();updateChoices();renderStock();renderCredit();renderClosing();
+ renderDashboard();renderRecords();renderReport();updateChoices();renderStock();renderCredit();renderClosing();
  fillList("sectionList",allRecords.filter(r=>r.type===currentTab&&r.date===$("entryDate").value));
 }
-$("amount").addEventListener("input",renderClosing);createCashRows();$("entryDate").value=today();$("filterDate").value=today();$("reportDate").value=today();changeLanguage(language);showTab("sale",true);
+$("loginForm").addEventListener("submit",e=>{e.preventDefault();login()});
+$("membersForm").addEventListener("submit",e=>{e.preventDefault();setMember($("memberEmail").value.trim().toLowerCase(),true)});
+$("amount").addEventListener("input",renderClosing);
+window.addEventListener("online",()=>{setStatus();updateForm()});window.addEventListener("offline",()=>{setStatus();updateForm()});
+createCashRows();$("entryDate").value=today();$("filterDate").value=today();$("reportDate").value=today();$("reportMonth").value=today().slice(0,7);$("reportStart").value=today().slice(0,7)+"-01";$("reportEnd").value=today();
+changeLanguage(language);showTab("dashboard",true);
+setTimeout(()=>{document.getElementById("splash").style.opacity="0";setTimeout(()=>document.getElementById("splash").hidden=true,350)},3000);
+</script>
+<script>
+let deferredInstall;
+async function installApp(){
+ if(deferredInstall){const prompt=deferredInstall;deferredInstall=null;await prompt.prompt();return}
+ alert(t("installHelp"));
+}
+window.addEventListener('beforeinstallprompt', e=>{e.preventDefault();deferredInstall=e;});
+window.addEventListener('load',()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);});
 </script>
 </body>
 </html>
