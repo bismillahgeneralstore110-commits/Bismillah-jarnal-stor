@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Bismillah Store",
+  "short_name": "Bismillah Store",
+  "description": "Bismillah General Store App",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#064E3B",
+  "theme_color": "#064E3B",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
